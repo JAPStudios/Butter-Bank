@@ -258,12 +258,7 @@ class FinancialLedger:
             sort_keys=True, separators=(",", ":"),
         )
 
-    def post(self, idempotency_key, description, entries):
-        """Commit one balanced journal transaction.
-
-        entries is an iterable of (account_id, signed_minor_units).
-        Positive values increase an account; negative values decrease it.
-        """
+    def _normalize_posting(self, idempotency_key, description, entries):
         key = self._text(idempotency_key, "idempotency key")
         description = self._text(description, "description")
         if isinstance(entries, (str, bytes)):
@@ -274,7 +269,6 @@ class FinancialLedger:
             raise LedgerError("entries must be iterable") from exc
         if len(postings) < 2:
             raise LedgerError("a journal transaction requires at least two entries")
-
         normalized = []
         for item in postings:
             if not isinstance(item, (tuple, list)) or len(item) != 2:
@@ -289,65 +283,92 @@ class FinancialLedger:
             raise LedgerError("each account may appear only once per journal transaction")
         if sum(amount for _, amount in normalized) != 0:
             raise LedgerError("journal transaction must balance to zero")
+        return key, description, normalized
 
+    def _post_unlocked(self, key, description, normalized):
+        """Write one posting while the caller owns an active DB transaction."""
+        account_rows = []
+        for account_id, amount in normalized:
+            row = self._db.execute(
+                "SELECT account_id, currency_code, allow_negative FROM accounts "
+                "WHERE account_id=?", (account_id,),
+            ).fetchone()
+            if row is None:
+                raise LedgerError("account does not exist: " + account_id)
+            account_rows.append((row, amount))
+        currencies = {row["currency_code"] for row, _ in account_rows}
+        if len(currencies) != 1:
+            raise LedgerError("one journal transaction cannot mix currencies")
+        currency = next(iter(currencies))
+        canonical = self._canonical_posting(description, currency, normalized)
+        digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        prior = self._db.execute(
+            "SELECT transaction_id, content_hash FROM journal_transactions "
+            "WHERE idempotency_key=?", (key,),
+        ).fetchone()
+        if prior is not None:
+            if prior["content_hash"] != digest:
+                raise IdempotencyConflict(
+                    "idempotency key was already used for different journal content"
+                )
+            return prior["transaction_id"]
+        for row, amount in account_rows:
+            current = self._balance_minor_unlocked(row["account_id"])
+            next_balance = current + amount
+            if not _MIN_INT64 <= next_balance <= _MAX_INT64:
+                raise LedgerError(
+                    "posting would exceed the supported account-balance range: "
+                    + row["account_id"]
+                )
+            if not row["allow_negative"] and next_balance < 0:
+                raise InsufficientFunds(
+                    "posting would make account negative: " + row["account_id"]
+                )
+        transaction_id = str(uuid.uuid4())
+        created_at = datetime.now(timezone.utc).isoformat()
+        self._db.execute(
+            "INSERT INTO journal_transactions(transaction_id, idempotency_key, "
+            "content_hash, description, created_at) VALUES (?, ?, ?, ?, ?)",
+            (transaction_id, key, digest, description, created_at),
+        )
+        self._db.executemany(
+            "INSERT INTO journal_entries(transaction_id, account_id, amount_minor) "
+            "VALUES (?, ?, ?)",
+            [(transaction_id, account_id, amount)
+             for account_id, amount in normalized],
+        )
+        return transaction_id
+
+    def post(self, idempotency_key, description, entries):
+        """Commit one balanced journal transaction."""
+        return self.post_batch([(idempotency_key, description, entries)])[0]
+
+    def post_batch(self, postings):
+        """Commit multiple balanced journal transactions atomically."""
+        if isinstance(postings, (str, bytes)):
+            raise LedgerError("postings must be an iterable of journal transactions")
+        try:
+            batch = list(postings)
+        except TypeError as exc:
+            raise LedgerError("postings must be iterable") from exc
+        normalized_batch = []
+        for item in batch:
+            if not isinstance(item, (tuple, list)) or len(item) != 3:
+                raise LedgerError(
+                    "each batch item must contain an idempotency key, description, and entries"
+                )
+            normalized_batch.append(self._normalize_posting(*item))
+        if not normalized_batch:
+            return []
         with self._lock:
             self._db.execute("BEGIN IMMEDIATE")
             try:
-                account_rows = []
-                for account_id, amount in normalized:
-                    row = self._db.execute(
-                        "SELECT account_id, currency_code, allow_negative FROM accounts "
-                        "WHERE account_id=?", (account_id,),
-                    ).fetchone()
-                    if row is None:
-                        raise LedgerError("account does not exist: " + account_id)
-                    account_rows.append((row, amount))
-                currencies = {row["currency_code"] for row, _ in account_rows}
-                if len(currencies) != 1:
-                    raise LedgerError("one journal transaction cannot mix currencies")
-                currency = next(iter(currencies))
-                canonical = self._canonical_posting(description, currency, normalized)
-                digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
-                prior = self._db.execute(
-                    "SELECT transaction_id, content_hash FROM journal_transactions "
-                    "WHERE idempotency_key=?", (key,),
-                ).fetchone()
-                if prior is not None:
-                    if prior["content_hash"] != digest:
-                        raise IdempotencyConflict(
-                            "idempotency key was already used for different journal content"
-                        )
-                    self._db.execute("COMMIT")
-                    return prior["transaction_id"]
-
-                for row, amount in account_rows:
-                    current = self._balance_minor_unlocked(row["account_id"])
-                    next_balance = current + amount
-                    if not _MIN_INT64 <= next_balance <= _MAX_INT64:
-                        raise LedgerError(
-                            "posting would exceed the supported account-balance range: "
-                            + row["account_id"]
-                        )
-                    if not row["allow_negative"] and next_balance < 0:
-                        raise InsufficientFunds(
-                            "posting would make account negative: " + row["account_id"]
-                        )
-
-                transaction_id = str(uuid.uuid4())
-                created_at = datetime.now(timezone.utc).isoformat()
-                self._db.execute(
-                    "INSERT INTO journal_transactions(transaction_id, idempotency_key, "
-                    "content_hash, description, created_at) VALUES (?, ?, ?, ?, ?)",
-                    (transaction_id, key, digest, description, created_at),
-                )
-                self._db.executemany(
-                    "INSERT INTO journal_entries(transaction_id, account_id, amount_minor) "
-                    "VALUES (?, ?, ?)",
-                    [(transaction_id, account_id, amount)
-                     for account_id, amount in normalized],
-                )
+                transaction_ids = [
+                    self._post_unlocked(key, description, entries)
+                    for key, description, entries in normalized_batch
+                ]
                 self._db.execute("COMMIT")
-                return transaction_id
+                return transaction_ids
             except Exception:
                 self._db.execute("ROLLBACK")
                 raise
