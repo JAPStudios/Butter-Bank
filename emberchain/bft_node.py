@@ -60,7 +60,7 @@ class BFTAPI(API):
             self.sendj(400, {"ok": False, "error": str(exc)})
 
 
-def load_validator_key(path):
+def load_validator_key(path, passphrase=None):
     """Load an encrypted validator wallet or a legacy raw 32-byte seed."""
     key_path = Path(path)
     if key_path.is_symlink() or not key_path.is_file():
@@ -93,7 +93,7 @@ def load_validator_key(path):
     except (UnicodeDecodeError, json.JSONDecodeError):
         document = None
     if isinstance(document, dict):
-        key, _ = read_wallet(key_path)
+        key, _ = read_wallet(key_path, passphrase)
         return key
 
     import sys

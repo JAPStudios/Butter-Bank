@@ -19,7 +19,7 @@ class ValidatorKeyEncryptionTests(unittest.TestCase):
             raw = path.read_text(encoding="utf-8")
             self.assertNotIn("private_key", raw)
             self.assertEqual(read_wallet(path, "correct horse battery staple")[1], public)
-            loaded = load_validator_key(path)
+            loaded = load_validator_key(path, "correct horse battery staple")
             self.assertEqual(loaded.public_key().public_bytes_raw().hex(), public)
 
     def test_wrong_passphrase_and_tampering_are_rejected(self):
