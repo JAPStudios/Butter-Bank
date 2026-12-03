@@ -12,6 +12,7 @@ from http.server import ThreadingHTTPServer
 from urllib.parse import urlparse
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from wallet import read_wallet
 
 from consensus import make_proposal, select_proposer
 from consensus_network import ConsensusHTTPServer
@@ -59,7 +60,8 @@ class BFTAPI(API):
             self.sendj(400, {"ok": False, "error": str(exc)})
 
 
-def load_validator_key(path):
+def load_validator_key(path, passphrase=None):
+    """Load an encrypted validator wallet or a legacy raw 32-byte seed."""
     key_path = Path(path)
     if key_path.is_symlink() or not key_path.is_file():
         raise ValueError("validator private key must be a regular non-symlink file")
@@ -70,19 +72,40 @@ def load_validator_key(path):
         descriptor = os.open(key_path, flags)
     except OSError as exc:
         raise ValueError("validator private key file cannot be opened safely") from exc
-    metadata = os.fstat(descriptor)
-    if not stat.S_ISREG(metadata.st_mode):
-        os.close(descriptor)
-        raise ValueError("validator private key must be a regular file")
-    if hasattr(os, "getuid") and stat.S_IMODE(metadata.st_mode) & 0o077:
-        os.close(descriptor)
-        raise ValueError("validator private key file must have permissions 0600")
-    with os.fdopen(descriptor, "r", encoding="ascii") as stream:
-        raw = stream.read().strip()
     try:
-        seed = bytes.fromhex(raw)
-    except ValueError:
-        raise ValueError("validator private key must be a 32-byte hex seed")
+        metadata = os.fstat(descriptor)
+        if not stat.S_ISREG(metadata.st_mode):
+            raise ValueError("validator private key must be a regular file")
+        if os.name != "nt" and stat.S_IMODE(metadata.st_mode) & 0o077:
+            raise ValueError("validator private key file must have permissions 0600")
+        with os.fdopen(descriptor, "rb") as stream:
+            descriptor = None
+            raw = stream.read()
+    finally:
+        if descriptor is not None:
+            os.close(descriptor)
+
+    # New validator keys use the same authenticated encrypted wallet format
+    # as Biscuits user wallets. Legacy raw seed files remain readable so
+    # existing validators can migrate without changing their public identity.
+    try:
+        document = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        document = None
+    if isinstance(document, dict):
+        key, _ = read_wallet(key_path, passphrase)
+        return key
+
+    import sys
+    print(
+        "Warning: this legacy validator key is stored without encryption. "
+        "Regenerate or migrate it to an encrypted validator wallet.",
+        file=sys.stderr,
+    )
+    try:
+        seed = bytes.fromhex(raw.decode("ascii").strip())
+    except (UnicodeDecodeError, ValueError):
+        raise ValueError("validator private key must be a 32-byte hex seed or encrypted wallet")
     if len(seed) != 32:
         raise ValueError("validator private key must be a 32-byte hex seed")
     return Ed25519PrivateKey.from_private_bytes(seed)
