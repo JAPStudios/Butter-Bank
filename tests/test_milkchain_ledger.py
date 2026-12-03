@@ -8,6 +8,7 @@ from milkchain_ledger import MilkchainSettlementError, apply_finalized_block
 
 class FakeFinalizedChain:
     id = "butter-biscuits-test"
+    cfg = {"decimals": 0}
 
     def __init__(self, block):
         self.blocks = [{"height": 0}, block]
@@ -111,6 +112,11 @@ class MilkchainLedgerTests(unittest.TestCase):
     def test_fiat_asset_is_rejected(self):
         with self.assertRaisesRegex(MilkchainSettlementError, "crypto ledger asset"):
             self.apply_block(code="USD")
+
+    def test_ledger_asset_precision_must_match_chain_decimals(self):
+        self.ledger.register_currency("BIS8", 8, "crypto")
+        with self.assertRaisesRegex(MilkchainSettlementError, "minor-unit exponent"):
+            self.apply_block(code="BIS8")
 
     def test_unfinalized_or_invalid_chain_prefix_is_rejected(self):
         block = dict(self.block)
