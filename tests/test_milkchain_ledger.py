@@ -78,6 +78,36 @@ class MilkchainLedgerTests(unittest.TestCase):
         self.assertEqual(self.ledger.balance_minor(self.sender_account), 375)
         self.assertEqual(self.ledger.balance_minor(self.recipient_account), 125)
 
+    def test_later_transfer_failure_rolls_back_entire_finalized_block(self):
+        later = dict(self.tx)
+        later["amount"] = 400
+        later["nonce"] = 2
+        self.block["transactions"].append(later)
+
+        with self.assertRaises(LedgerError):
+            self.apply_block()
+
+        self.assertEqual(self.ledger.balance_minor(self.sender_account), 500)
+        self.assertEqual(self.ledger.balance_minor(self.recipient_account), 0)
+        self.assertEqual(
+            [entry["description"] for entry in self.ledger.journal(self.sender_account)],
+            ["Opening BIS balance"],
+        )
+
+    def test_multi_transfer_block_commits_and_replays_as_one_batch(self):
+        later = dict(self.tx)
+        later["amount"] = 75
+        later["nonce"] = 2
+        self.block["transactions"].append(later)
+
+        first = self.apply_block()
+        second = self.apply_block()
+
+        self.assertEqual(len(first), 2)
+        self.assertEqual(first, second)
+        self.assertEqual(self.ledger.balance_minor(self.sender_account), 300)
+        self.assertEqual(self.ledger.balance_minor(self.recipient_account), 200)
+
     def test_fiat_asset_is_rejected(self):
         with self.assertRaisesRegex(MilkchainSettlementError, "crypto ledger asset"):
             self.apply_block(code="USD")
