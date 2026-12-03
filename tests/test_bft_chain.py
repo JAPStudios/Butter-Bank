@@ -366,8 +366,9 @@ class BFTChainTests(unittest.TestCase):
     def test_bft_node_loads_owner_only_validator_key(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "validator.key"
-            expected_public = generate_keypair(path)
-            loaded = load_validator_key(path)
+            passphrase = "test-validator-passphrase"
+            expected_public = generate_keypair(path, passphrase)
+            loaded = load_validator_key(path, passphrase)
             self.assertEqual(loaded.public_key().public_bytes_raw().hex(), expected_public)
 
     def test_failed_bft_persistence_rolls_back_in_memory_state(self):
@@ -632,7 +633,7 @@ class BFTChainTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             real = Path(directory) / "real.key"
             link = Path(directory) / "linked.key"
-            generate_keypair(real)
+            generate_keypair(real, "test-validator-passphrase")
             link.symlink_to(real)
             with self.assertRaisesRegex(ValueError, "non-symlink"):
                 load_validator_key(link)
