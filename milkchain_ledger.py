@@ -23,6 +23,12 @@ def _canonical(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
+def _required_text(value, field):
+    if not isinstance(value, str) or not value.strip():
+        raise MilkchainSettlementError(field + " must be a non-empty string")
+    return value.strip()
+
+
 def _address(value, field):
     if not isinstance(value, str) or not _ADDRESS.fullmatch(value):
         raise MilkchainSettlementError(
@@ -56,7 +62,7 @@ def apply_finalized_block(ledger, chain, height, currency_code, account_for_addr
     if not callable(account_for_address):
         raise MilkchainSettlementError("account_for_address must be callable")
 
-    code = ledger._text(currency_code, "currency code").upper()
+    code = _required_text(currency_code, "currency code").upper()
     currency = ledger.currency(code)
     if currency["asset_class"] != "crypto":
         raise MilkchainSettlementError("Milkchain transfers require a crypto ledger asset")
@@ -104,8 +110,8 @@ def apply_finalized_block(ledger, chain, height, currency_code, account_for_addr
         if not isinstance(fee, int) or isinstance(fee, bool) or fee != 0:
             raise MilkchainSettlementError("Milkchain user transaction fees are not supported")
 
-        source_id = ledger._text(account_for_address(sender), "sender ledger account ID")
-        destination_id = ledger._text(
+        source_id = _required_text(account_for_address(sender), "sender ledger account ID")
+        destination_id = _required_text(
             account_for_address(recipient), "recipient ledger account ID"
         )
         source = ledger.account(source_id)
