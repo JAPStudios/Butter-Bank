@@ -6,7 +6,10 @@ from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from wallet import public_hex, read_wallet
+from wallet import (
+    change_wallet_passphrase, encrypt_legacy_wallet, public_hex,
+    read_wallet, write_new_wallet,
+)
 
 
 class WalletFileTests(unittest.TestCase):
@@ -56,6 +59,72 @@ class WalletFileTests(unittest.TestCase):
             path.chmod(0o600)
             with self.assertRaisesRegex(ValueError, "does not match"):
                 read_wallet(path)
+
+
+    def test_new_wallet_encrypts_private_key_and_round_trips(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "biscuits.wallet"
+            key = Ed25519PrivateKey.generate()
+            passphrase = "correct horse battery staple"
+            public = write_new_wallet(path, key, passphrase)
+            stored = path.read_text(encoding="utf-8")
+            self.assertNotIn(key.private_bytes_raw().hex(), stored)
+            self.assertEqual(public, public_hex(key))
+            loaded, loaded_public = read_wallet(path, passphrase)
+            self.assertEqual(loaded.private_bytes_raw(), key.private_bytes_raw())
+            self.assertEqual(loaded_public, public)
+
+    def test_wrong_passphrase_and_tampered_wallet_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "biscuits.wallet"
+            passphrase = "correct horse battery staple"
+            key = Ed25519PrivateKey.generate()
+            write_new_wallet(path, key, passphrase)
+            with self.assertRaisesRegex(ValueError, "passphrase is incorrect"):
+                read_wallet(path, "incorrect passphrase")
+            data = json.loads(path.read_text(encoding="utf-8"))
+            ciphertext = data["ciphertext"]
+            data["ciphertext"] = ("A" if ciphertext[0] != "A" else "B") + ciphertext[1:]
+            path.write_text(json.dumps(data), encoding="utf-8")
+            path.chmod(0o600)
+            with self.assertRaises(ValueError):
+                read_wallet(path, passphrase)
+
+    def test_legacy_wallet_can_be_encrypted_without_changing_keypair(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "legacy-wallet.json"
+            key = Ed25519PrivateKey.generate()
+            private = key.private_bytes_raw().hex()
+            public = public_hex(key)
+            path.write_text(json.dumps({
+                "private_key": private, "public_key": public
+            }), encoding="utf-8")
+            path.chmod(0o600)
+            migrated_public = encrypt_legacy_wallet(
+                path, "correct horse battery staple"
+            )
+            self.assertEqual(migrated_public, public)
+            stored = path.read_text(encoding="utf-8")
+            self.assertNotIn(private, stored)
+            loaded, loaded_public = read_wallet(
+                path, "correct horse battery staple"
+            )
+            self.assertEqual(loaded_public, public)
+            self.assertEqual(loaded.private_bytes_raw().hex(), private)
+
+    def test_passphrase_rotation_preserves_keypair(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "biscuits.wallet"
+            key = Ed25519PrivateKey.generate()
+            old_passphrase = "correct horse battery staple"
+            new_passphrase = "a different secure passphrase"
+            public = write_new_wallet(path, key, old_passphrase)
+            change_wallet_passphrase(path, old_passphrase, new_passphrase)
+            with self.assertRaises(ValueError):
+                read_wallet(path, old_passphrase)
+            loaded, loaded_public = read_wallet(path, new_passphrase)
+            self.assertEqual(loaded_public, public)
+            self.assertEqual(loaded.private_bytes_raw(), key.private_bytes_raw())
 
 
 if __name__ == "__main__":
