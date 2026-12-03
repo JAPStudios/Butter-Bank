@@ -90,7 +90,7 @@ def apply_finalized_block(ledger, chain, height, currency_code, account_for_addr
     if not isinstance(transactions, list) or not transactions:
         raise MilkchainSettlementError("finalized block has no transaction list")
 
-    posted = []
+    postings = []
     for index, tx in enumerate(transactions):
         if not isinstance(tx, dict):
             raise MilkchainSettlementError("block transaction must be an object")
@@ -131,11 +131,10 @@ def apply_finalized_block(ledger, chain, height, currency_code, account_for_addr
             "milkchain:" + hashlib.sha256(chain_id.encode("utf-8")).hexdigest()
             + ":" + str(height) + ":" + tx_digest
         )
-        transaction_id = ledger.post(
+        postings.append((
             idempotency_key,
             "Milkchain finalized transfer " + str(height) + ":" + str(index),
             [(source_id, -amount), (destination_id, amount)],
-        )
-        posted.append(transaction_id)
+        ))
 
-    return posted
+    return ledger.post_batch(postings)
