@@ -67,6 +67,18 @@ def apply_finalized_block(ledger, chain, height, currency_code, account_for_addr
     if currency["asset_class"] != "crypto":
         raise MilkchainSettlementError("Milkchain transfers require a crypto ledger asset")
 
+    chain_config = getattr(chain, "cfg", None)
+    if not isinstance(chain_config, dict):
+        raise MilkchainSettlementError("Milkchain chain configuration is unavailable")
+    chain_decimals = chain_config.get("decimals", 0)
+    if (not isinstance(chain_decimals, int) or isinstance(chain_decimals, bool)
+            or not 0 <= chain_decimals <= 9):
+        raise MilkchainSettlementError("Milkchain decimal precision must be an integer from 0 to 9")
+    if currency["minor_unit_exponent"] != chain_decimals:
+        raise MilkchainSettlementError(
+            "ledger asset minor-unit exponent must match Milkchain decimal precision"
+        )
+
     blocks = getattr(chain, "blocks", None)
     if not isinstance(blocks, list) or height >= len(blocks):
         raise MilkchainSettlementError("block height is not present in finalized chain history")
@@ -90,7 +102,7 @@ def apply_finalized_block(ledger, chain, height, currency_code, account_for_addr
     if not isinstance(transactions, list) or not transactions:
         raise MilkchainSettlementError("finalized block has no transaction list")
 
-    posted = []
+    postings = []
     for index, tx in enumerate(transactions):
         if not isinstance(tx, dict):
             raise MilkchainSettlementError("block transaction must be an object")
@@ -131,11 +143,10 @@ def apply_finalized_block(ledger, chain, height, currency_code, account_for_addr
             "milkchain:" + hashlib.sha256(chain_id.encode("utf-8")).hexdigest()
             + ":" + str(height) + ":" + tx_digest
         )
-        transaction_id = ledger.post(
+        postings.append((
             idempotency_key,
             "Milkchain finalized transfer " + str(height) + ":" + str(index),
             [(source_id, -amount), (destination_id, amount)],
-        )
-        posted.append(transaction_id)
+        ))
 
-    return posted
+    return ledger.post_batch(postings)
