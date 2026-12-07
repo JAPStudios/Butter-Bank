@@ -261,5 +261,47 @@ class FinancialLedgerTests(unittest.TestCase):
                     ])
 
 
+    def test_batch_posting_is_atomic_and_replay_is_idempotent(self):
+        postings = [
+            ("batch-one", "First batch transfer", [
+                (self.usd_a, 100), (self.usd_clearing, -100),
+            ]),
+            ("batch-two", "Second batch transfer", [
+                (self.usd_b, 200), (self.usd_clearing, -200),
+            ]),
+        ]
+
+        first = self.ledger.post_batch(postings)
+        second = self.ledger.post_batch(postings)
+
+        self.assertEqual(first, second)
+        self.assertEqual(self.ledger.balance_minor(self.usd_a), 100)
+        self.assertEqual(self.ledger.balance_minor(self.usd_b), 200)
+        self.assertEqual(self.ledger.verify_integrity()["transactions"], 2)
+
+    def test_batch_rolls_back_earlier_postings_on_later_idempotency_conflict(self):
+        self.ledger.post("reserved-key", "Original posting", [
+            (self.usd_b, 50), (self.usd_clearing, -50),
+        ])
+
+        with self.assertRaises(IdempotencyConflict):
+            self.ledger.post_batch([
+                ("batch-before-conflict", "Posting before conflict", [
+                    (self.usd_a, 100), (self.usd_clearing, -100),
+                ]),
+                ("reserved-key", "Different content", [
+                    (self.usd_b, -50), (self.usd_clearing, 50),
+                ]),
+            ])
+
+        self.assertEqual(self.ledger.balance_minor(self.usd_a), 0)
+        self.assertEqual(self.ledger.balance_minor(self.usd_b), 50)
+        self.assertEqual(
+            [entry["idempotency_key"] for entry in self.ledger.journal(self.usd_a)],
+            [],
+        )
+        self.assertEqual(self.ledger.verify_integrity()["transactions"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()
