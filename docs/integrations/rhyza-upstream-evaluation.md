@@ -18,7 +18,7 @@ Rhyza is a separate financial-service infrastructure application. Its own README
 - Runtime/tooling declared by upstream: Node.js, pnpm and Docker
 - Upstream README documents an Open Payments specifications Git submodule and separate unit, integration and end-to-end test tiers.
 
-The reviewed commit is a moving upstream snapshot, not a pinned production dependency. Recheck the selected commit and all transitive dependencies before each adoption or deployment.
+The reviewed commit is a moving upstream snapshot, not a pinned production dependency. Recheck the selected commit and all transitive dependencies before each adoption or deployment. The Interledger Foundation's current grant FAQ identifies Rhyza as alpha and says production readiness is expected by the end of Q2 2027; grant implementation is expected to begin at the start of Q2 2027. The integration plan must therefore account for upstream alpha changes and avoid promising a production Rhyza deployment before the upstream readiness window.
 
 ## Fit with Butter Bank
 
