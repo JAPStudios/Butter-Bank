@@ -90,12 +90,15 @@ class AdmissionCertificateTests(unittest.TestCase):
     def test_keygen_creates_owner_only_key_and_never_overwrites(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "validator.key"
-            public = generate_keypair(path)
+            passphrase = "test-validator-passphrase"
+            public = generate_keypair(path, passphrase)
             self.assertEqual(path.stat().st_mode & 0o777, 0o600)
-            private = Ed25519PrivateKey.from_private_bytes(bytes.fromhex(path.read_text().strip()))
+            from wallet import read_wallet
+            private, stored_public = read_wallet(path, passphrase)
+            self.assertEqual(stored_public, public)
             self.assertEqual(private.public_key().public_bytes_raw().hex(), public)
             with self.assertRaises(FileExistsError):
-                generate_keypair(path)
+                generate_keypair(path, passphrase)
 
     def test_issuer_cli_signs_only_for_a_configured_issuer(self):
         with tempfile.TemporaryDirectory() as directory:
