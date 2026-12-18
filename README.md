@@ -233,3 +233,30 @@ Here is an example `permissions.json` file for a site with a backend file called
   }
 }
 ```
+
+## Column API connection (Wix Velo)
+
+The Wix backend connection is implemented in `backend/column.jsw`. It makes a
+read-only authenticated request to Column's `GET /entities?limit=1` endpoint.
+It does not create entities or bank accounts, move funds, or expose Column
+customer records to the site frontend.
+
+### Configure the Wix site
+
+1. Install the Wix packages `@wix/secrets` and `@wix/essentials` in the
+   Butter Bank site's package manager.
+2. In the site's Wix Secrets Manager, create a secret named
+   `COLUMN_API_KEY` and set its value to a Column Sandbox key beginning
+   with `test_`. Do not commit the key to this repository.
+3. Merge this branch into the repository's default branch so the existing
+   Git Integration & Wix CLI connection syncs the backend code to the site.
+4. Invoke `testConnection()` from a site-owner-only administrative test
+   surface. The web-module permission is restricted to site owners. A
+   successful result reports the environment and endpoint only; it never
+   returns the secret or entity data.
+
+The connection check verifies API authentication only. It does not establish
+that a Column program is approved for production or implement customer
+onboarding, KYC/KYB, account opening, transfers, cards, webhooks, or ledger
+reconciliation. Those workflows must be implemented against their individual
+Column API schemas and the applicable program requirements.

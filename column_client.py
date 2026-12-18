@@ -51,15 +51,15 @@ class ColumnClient:
 
     def request(self, method: str, path: str, payload: dict | None = None,
                 idempotency_key: str | None = None) -> dict:
-        """Send one authenticated request to a relative Column /api path."""
+        """Send one authenticated request to a relative Column API path."""
         if not isinstance(method, str) or method.upper() not in {
             "GET", "POST", "PUT", "PATCH", "DELETE"
         }:
             raise ValueError("Unsupported HTTP method")
-        if not isinstance(path, str) or not path.startswith("/api/"):
-            raise ValueError("Column path must begin with /api/")
+        if not isinstance(path, str) or not path.startswith("/") or path.startswith("//"):
+            raise ValueError("Column path must begin with one slash and omit /api")
         parsed = urlsplit(path)
-        if parsed.scheme or parsed.netloc or parsed.fragment or "\\\" in path:
+        if parsed.scheme or parsed.netloc or parsed.fragment or "\\" in path:
             raise ValueError("Column path must be a relative API path")
         if payload is not None and not isinstance(payload, dict):
             raise ValueError("JSON payload must be an object")
