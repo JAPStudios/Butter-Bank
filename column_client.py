@@ -59,7 +59,7 @@ class ColumnClient:
         if not isinstance(path, str) or not path.startswith("/") or path.startswith("//"):
             raise ValueError("Column path must begin with one slash and omit /api")
         parsed = urlsplit(path)
-        if parsed.scheme or parsed.netloc or parsed.fragment or "\\\" in path:
+        if parsed.scheme or parsed.netloc or parsed.fragment or "\\" in path:
             raise ValueError("Column path must be a relative API path")
         if payload is not None and not isinstance(payload, dict):
             raise ValueError("JSON payload must be an object")
