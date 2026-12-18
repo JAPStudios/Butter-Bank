@@ -193,3 +193,39 @@ Here is an example `permissions.json` file for a site with a backend file called
   }
 }
 ```
+
+## Column API integration
+
+The repository includes `column_client.py`, a standard-library HTTPS client for
+Column. It uses Column's documented HTTP Basic Authentication scheme: the API
+key is the password and the username is blank. The client reads the key from
+the runtime environment variable `COLUMN_API_KEY`; no API credential belongs
+in Git, source files, logs, or browser code.
+
+### Configure credentials
+
+1. Create a Sandbox API key in the Column developer dashboard. Sandbox keys
+   begin with `test_`; production keys begin with `live_`.
+2. Add the Sandbox key as the secret `COLUMN_API_KEY` in the server-side
+   secret manager of the environment that runs this Python service.
+3. Deploy the service with that secret available to its runtime.
+4. Keep the key in Sandbox mode while implementing and testing the specific
+   Column workflows. Do not use a production key until Column has approved the
+   program and the implementation has passed security and operational review.
+
+### Use the client
+
+```python
+from column_client import ColumnClient
+
+column = ColumnClient()
+# Supply a documented Column endpoint, for example:
+# result = column.request("GET", "/api/<documented-resource>")
+```
+
+The client deliberately does not create accounts, move funds, issue cards, or
+submit customer information by itself. Each operation must be implemented
+against the corresponding Column API schema, with authorization checks,
+idempotency where supported, audit records, webhook signature verification,
+and reconciliation. Column webhook endpoints must use HTTPS and verify the
+`Column-Signature` HMAC against the unmodified raw request body.
