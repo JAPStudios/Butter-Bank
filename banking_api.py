@@ -65,6 +65,7 @@ class BankingAPIHandler(BaseHTTPRequestHandler):
     def setup(self):
         super().setup()
         self.connection.settimeout(REQUEST_SOCKET_TIMEOUT_SECONDS)
+
     server_version = "ButterBankAPI/0.1"
     sys_version = ""
 
@@ -208,14 +209,20 @@ class BankingAPIHandler(BaseHTTPRequestHandler):
 
         self._handle_errors(operation)
 
-    def do_PUT(self):
+    def _method_not_allowed(self):
+        # Unsupported methods do not consume request bodies. Close the
+        # connection so unread bytes cannot be parsed as a subsequent request.
+        self.close_connection = True
         self._send_json(405, {"error": "method_not_allowed"})
+
+    def do_PUT(self):
+        self._method_not_allowed()
 
     def do_PATCH(self):
-        self._send_json(405, {"error": "method_not_allowed"})
+        self._method_not_allowed()
 
     def do_DELETE(self):
-        self._send_json(405, {"error": "method_not_allowed"})
+        self._method_not_allowed()
 
     def log_message(self, format, *args):
         # Avoid writing request headers or account identifiers to default logs.
