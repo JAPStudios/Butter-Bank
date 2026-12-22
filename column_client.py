@@ -27,7 +27,7 @@ class ColumnAPIError(RuntimeError):
 
 
 class _RejectRedirectHandler(HTTPRedirectHandler):
-    """Prevent API credentials from following redirects to another origin."""
+    """Reject redirects so authenticated requests cannot forward credentials."""
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         raise HTTPError(req.full_url, code, msg, headers, fp)
