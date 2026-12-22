@@ -11,7 +11,7 @@ import json
 import os
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
 class ColumnConfigurationError(RuntimeError):
@@ -24,6 +24,13 @@ class ColumnAPIError(RuntimeError):
     def __init__(self, status: int | None, message: str):
         self.status = status
         super().__init__(message)
+
+
+class _RejectRedirectHandler(HTTPRedirectHandler):
+    """Prevent API credentials from following redirects to another origin."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise HTTPError(req.full_url, code, msg, headers, fp)
 
 
 class ColumnClient:
@@ -87,7 +94,8 @@ class ColumnClient:
         )
 
         try:
-            with urlopen(request, timeout=self.TIMEOUT_SECONDS) as response:
+            opener = build_opener(_RejectRedirectHandler())
+            with opener.open(request, timeout=self.TIMEOUT_SECONDS) as response:
                 raw = response.read()
         except HTTPError as exc:
             # Do not include response bodies: they may contain financial data.
