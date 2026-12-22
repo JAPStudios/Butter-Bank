@@ -359,10 +359,12 @@ class ConsensusEngine:
             if not isinstance(certificate, list) or not certificate:
                 raise ValueError("invalid round-change certificate")
             target = certificate[0].get("round")
-            if not verify_round_change_certificate(
-                certificate, self.validators, self.chain_id, self.height, target
-            ):
-                raise ValueError("invalid round-change certificate")
+            if (not isinstance(target, int) or isinstance(target, bool)
+                    or target <= self.round
+                    or not verify_round_change_certificate(
+                        certificate, self.validators, self.chain_id, self.height, target
+                    )):
+                raise ValueError("invalid or stale round-change certificate")
             self.round = target
         self.proposals.clear()
         self.proposal_metadata.clear()
