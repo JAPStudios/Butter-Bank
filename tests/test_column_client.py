@@ -2,8 +2,15 @@ import base64
 import json
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
+from urllib.request import Request
 
-from column_client import ColumnAPIError, ColumnClient, ColumnConfigurationError
+from column_client import (
+    ColumnAPIError,
+    ColumnClient,
+    ColumnConfigurationError,
+    _RejectRedirectHandler,
+)
 
 
 class _Response:
@@ -39,21 +46,39 @@ class ColumnClientTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     client.request("GET", path)
 
-    @patch("column_client.urlopen")
-    def test_sends_authenticated_get_and_parses_json(self, urlopen):
-        urlopen.return_value = _Response({"entities": []})
+
+    def test_redirect_handler_rejects_external_redirect_without_following_it(self):
+        handler = _RejectRedirectHandler()
+        request = Request("https://api.column.com/entities")
+        with self.assertRaises(HTTPError) as caught:
+            handler.redirect_request(
+                request,
+                None,
+                302,
+                "Found",
+                {},
+                "https://attacker.example/collect",
+            )
+        self.assertEqual(caught.exception.code, 302)
+        self.assertEqual(caught.exception.geturl(), "https://api.column.com/entities")
+
+    @patch("column_client.build_opener")
+    def test_sends_authenticated_get_and_parses_json(self, build_opener):
+        opener = build_opener.return_value
+        opener.open.return_value = _Response({"entities": []})
         client = ColumnClient("test_example")
         result = client.request("GET", "/entities?limit=1")
         self.assertEqual(result, {"entities": []})
-        request = urlopen.call_args.args[0]
+        request = opener.open.call_args.args[0]
+        self.assertIsInstance(build_opener.call_args.args[0], _RejectRedirectHandler)
         self.assertEqual(request.full_url, "https://api.column.com/entities?limit=1")
         self.assertEqual(request.get_header("Authorization"), client._authorization_header())
-        self.assertEqual(urlopen.call_args.kwargs["timeout"], client.TIMEOUT_SECONDS)
+        self.assertEqual(opener.open.call_args.kwargs["timeout"], client.TIMEOUT_SECONDS)
 
-    @patch("column_client.urlopen")
-    def test_http_error_is_sanitized(self, urlopen):
-        from urllib.error import HTTPError
-        urlopen.side_effect = HTTPError(
+    @patch("column_client.build_opener")
+    def test_http_error_is_sanitized(self, build_opener):
+        opener = build_opener.return_value
+        opener.open.side_effect = HTTPError(
             "https://api.column.com/entities", 401, "Unauthorized", {}, None
         )
         client = ColumnClient("test_example")
