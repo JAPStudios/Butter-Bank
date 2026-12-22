@@ -90,6 +90,21 @@ class BankingAPIHandler(BaseHTTPRequestHandler):
             raise AuthenticationError("bearer credential required")
         return credential.strip()
 
+    def _reject_get_body(self):
+        # GET routes never consume request bodies. Reject body framing and
+        # let the error handler close the connection before unread bytes remain.
+        if self.headers.get_all("Transfer-Encoding", []):
+            raise ValueError("Transfer-Encoding is not supported")
+        lengths = self.headers.get_all("Content-Length", [])
+        if len(lengths) > 1:
+            raise ValueError("exactly one Content-Length is permitted")
+        if lengths:
+            raw_length = lengths[0]
+            if not raw_length.isascii() or not raw_length.isdecimal():
+                raise ValueError("invalid Content-Length")
+            if int(raw_length) != 0:
+                raise ValueError("GET request bodies are not supported")
+
     def _json_body(self):
         if len(self.headers.get_all("Content-Type", [])) != 1:
             raise ValueError("exactly one Content-Type is required")
@@ -141,6 +156,7 @@ class BankingAPIHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         def operation():
             credential = self._credential()
+            self._reject_get_body()
             parsed = urlsplit(self.path)
             if parsed.path == "/currencies":
                 if parsed.query:
