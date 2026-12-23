@@ -10,6 +10,7 @@ class WixProjectConfigurationTests(unittest.TestCase):
         self.assertEqual(config["siteId"], "ce29091d-3fe0-438f-8491-6adde9826b2b")
         self.assertEqual(set(config), {"siteId", "uiVersion"})
         self.assertTrue(config.get("uiVersion"))
+        self.assertRegex(str(config["uiVersion"]), r"^\\d+$")
 
 
 if __name__ == "__main__":
