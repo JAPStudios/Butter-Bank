@@ -40,3 +40,12 @@
 [submodule "upstream/algorand-go-sdk"]
 	path = upstream/algorand-go-sdk
 	url = https://github.com/algorand/go-algorand-sdk.git
+[submodule "upstream/near-sdk-rs"]
+	path = upstream/near-sdk-rs
+	url = https://github.com/near/near-sdk-rs.git
+[submodule "upstream/deso-js"]
+	path = upstream/deso-js
+	url = https://github.com/deso-protocol/deso-js.git
+[submodule "upstream/coinbase-mesh-sdk-go"]
+	path = upstream/coinbase-mesh-sdk-go
+	url = https://github.com/coinbase/mesh-sdk-go.git
