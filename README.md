@@ -236,7 +236,7 @@ Here is an example `permissions.json` file for a site with a backend file called
 
 ## Column API connection (Wix Velo)
 
-The Wix backend connection is implemented in `backend/column.jsw`. It makes a
+The Wix backend connection is implemented in `src/backend/column.jsw`. It makes a
 read-only authenticated request to Column's `GET /entities?limit=1` endpoint.
 It does not create entities or bank accounts, move funds, or expose Column
 customer records to the site frontend.
