@@ -103,3 +103,51 @@
 [submodule "upstream/lbry-sdk"]
 	path = upstream/lbry-sdk
 	url = https://github.com/LBRYFoundation/lbry-sdk.git
+
+[submodule "upstream/algorand-java-sdk"]
+	path = upstream/algorand-java-sdk
+	url = https://github.com/algorand/java-algorand-sdk.git
+
+[submodule "upstream/avalanchego"]
+	path = upstream/avalanchego
+	url = https://github.com/ava-labs/avalanchego.git
+
+[submodule "upstream/bitcoin-core"]
+	path = upstream/bitcoin-core
+	url = https://github.com/bitcoin/bitcoin.git
+
+[submodule "upstream/ethereum-go-ethereum"]
+	path = upstream/ethereum-go-ethereum
+	url = https://github.com/ethereum/go-ethereum.git
+
+[submodule "upstream/litecoin-core"]
+	path = upstream/litecoin-core
+	url = https://github.com/litecoin-project/litecoin.git
+
+[submodule "upstream/nano-node"]
+	path = upstream/nano-node
+	url = https://github.com/nanocurrency/nano-node.git
+
+[submodule "upstream/namecoin-core"]
+	path = upstream/namecoin-core
+	url = https://github.com/namecoin/namecoin-core.git
+
+[submodule "upstream/peercoin-core"]
+	path = upstream/peercoin-core
+	url = https://github.com/peercoin/peercoin.git
+
+[submodule "upstream/btcgpu"]
+	path = upstream/btcgpu
+	url = https://github.com/BTCGPU/BTCGPU.git
+
+[submodule "upstream/stellar-typescript-wallet-sdk"]
+	path = upstream/stellar-typescript-wallet-sdk
+	url = https://github.com/stellar/typescript-wallet-sdk.git
+
+[submodule "upstream/polkadot-rest-api"]
+	path = upstream/polkadot-rest-api
+	url = https://github.com/paritytech/polkadot-rest-api.git
+
+[submodule "upstream/monero"]
+	path = upstream/monero
+	url = https://github.com/monero-project/monero.git
