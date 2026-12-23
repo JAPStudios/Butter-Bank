@@ -151,3 +151,20 @@
 [submodule "upstream/monero"]
 	path = upstream/monero
 	url = https://github.com/monero-project/monero.git
+
+[submodule "upstream/tezos-octez"]
+	path = upstream/tezos-octez
+	url = https://gitlab.com/tezos/tezos.git
+
+[submodule "upstream/tezos-octez-js"]
+	path = upstream/tezos-octez-js
+	url = https://github.com/trilitech/octez.js.git
+
+[submodule "upstream/tezos-taquito"]
+	path = upstream/tezos-taquito
+	url = https://github.com/ecadlabs/taquito.git
+
+[submodule "upstream/tezos-pytezos"]
+	path = upstream/tezos-pytezos
+	url = https://github.com/baking-bad/pytezos.git
+
