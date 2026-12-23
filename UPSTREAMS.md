@@ -4,10 +4,10 @@ The directories below are Git submodules pinned to exact upstream commits. They 
 
 | Local path | Upstream repository | Pinned commit | License / status |
 | --- | --- | --- | --- |
-| `upstream/open-payments-python-sdk` | [interledger/open-payments-python-sdk](https://github.com/interledger/open-payments-python-sdk) | Existing pinned submodule | Verify upstream license before redistribution |
+| `upstream/open-payments-python-sdk` | [interledger/open-payments-python-sdk](https://github.com/interledger/open-payments-python-sdk) | Existing pinned submodule | Apache-2.0 |
 | `upstream/stripe-python` | [stripe/stripe-python](https://github.com/stripe/stripe-python) | Existing pinned submodule | MIT |
 | `upstream/paypal-python-server-sdk` | [paypal/PayPal-Python-Server-SDK](https://github.com/paypal/PayPal-Python-Server-SDK) | Existing pinned submodule | PayPal SDK License |
-| `upstream/xrpl-py` | [XRPLF/xrpl-py](https://github.com/XRPLF/xrpl-py) | Existing pinned submodule | Verify upstream license before redistribution |
+| `upstream/xrpl-py` | [XRPLF/xrpl-py](https://github.com/XRPLF/xrpl-py) | Existing pinned submodule | ISC |
 | `upstream/algorand-python-sdk` | [algorand/py-algorand-sdk](https://github.com/algorand/py-algorand-sdk) | Existing pinned submodule | MIT |
 | `upstream/open-payments-go` | [interledger/open-payments-go](https://github.com/interledger/open-payments-go) | Existing pinned submodule | Apache-2.0 |
 | `upstream/open-payments-dotnet` | [interledger/open-payments-dotnet](https://github.com/interledger/open-payments-dotnet) | Existing pinned submodule | Apache-2.0 |
