@@ -168,22 +168,3 @@
 	path = upstream/tezos-pytezos
 	url = https://github.com/baking-bad/pytezos.git
 
-[submodule "upstream/amex-api-java-client-core"]
-	path = upstream/amex-api-java-client-core
-	url = https://github.com/americanexpress/amex-api-java-client-core.git
-
-[submodule "upstream/eosjs-api"]
-	path = upstream/eosjs-api
-	url = https://github.com/EOSIO/eosjs-api.git
-
-[submodule "upstream/paypal-js"]
-	path = upstream/paypal-js
-	url = https://github.com/paypal/paypal-js.git
-
-[submodule "upstream/stellar-smart-account-kit"]
-	path = upstream/stellar-smart-account-kit
-	url = https://github.com/stellar/smart-account-kit.git
-
-[submodule "upstream/stellar-passkey-kit"]
-	path = upstream/stellar-passkey-kit
-	url = https://github.com/stellar/passkey-kit.git
