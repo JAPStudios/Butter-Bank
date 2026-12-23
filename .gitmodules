@@ -168,7 +168,3 @@
 	path = upstream/tezos-pytezos
 	url = https://github.com/baking-bad/pytezos.git
 
-[submodule "upstream/zcash-swift-wallet-sdk"]
-	path = upstream/zcash-swift-wallet-sdk
-	url = https://github.com/zcash/zcash-swift-wallet-sdk.git
-
