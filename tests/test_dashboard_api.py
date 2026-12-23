@@ -90,6 +90,15 @@ class EmptyLedgerTests(unittest.TestCase):
         self.conn.row_factory = sqlite3.Row
         self.addCleanup(self.conn.close)
 
+
+    def test_account_without_journal_entries_is_not_activity(self):
+        ledger = FinancialLedger(self.db_path)
+        ledger.create_account(dashboard_api.OWNER_REF, "USD", "checking")
+        ledger.close()
+        payload = dashboard_api.build_dashboard(self.conn, now=NOW)
+        self.assertFalse(payload["has_activity"])
+        self.assertEqual(payload["accounts"][0]["balance_minor"], 0)
+
     def test_empty_ledger_reports_zeroes_and_empty_lists(self):
         payload = dashboard_api.build_dashboard(self.conn, now=NOW)
         self.assertFalse(payload["has_activity"])
