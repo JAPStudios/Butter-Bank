@@ -19,3 +19,9 @@
 [submodule "upstream/open-payments-dotnet"]
 	path = upstream/open-payments-dotnet
 	url = https://github.com/interledger/open-payments-dotnet.git
+[submodule "upstream/paypal-typescript-server-sdk"]
+	path = upstream/paypal-typescript-server-sdk
+	url = https://github.com/paypal/PayPal-TypeScript-Server-SDK.git
+[submodule "upstream/xrpl-js"]
+	path = upstream/xrpl-js
+	url = https://github.com/XRPLF/xrpl.js.git

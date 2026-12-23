@@ -1,0 +1,17 @@
+# Upstream source mirrors
+
+The directories below are Git submodules pinned to exact upstream commits. They are source references for review and possible future use; adding a submodule does not wire its SDK into Butter Bank's runtime.
+
+| Local path | Upstream repository | Pinned commit | License / status |
+| --- | --- | --- | --- |
+| `upstream/open-payments-python-sdk` | [interledger/open-payments-python-sdk](https://github.com/interledger/open-payments-python-sdk) | `898ff1f1a4e4f60a9c840381db786d5e7186c995` | Apache-2.0 |
+| `upstream/stripe-python` | [stripe/stripe-python](https://github.com/stripe/stripe-python) | `70e4822ffb47213121ae535e15d53d097b3f0e46` | MIT |
+| `upstream/paypal-python-server-sdk` | [paypal/PayPal-Python-Server-SDK](https://github.com/paypal/PayPal-Python-Server-SDK) | `778277d9e4f23f80a2c150433af2f49754c76a66` | PayPal SDK License |
+| `upstream/xrpl-py` | [XRPLF/xrpl-py](https://github.com/XRPLF/xrpl-py) | `1fb6b15234590e8926d214bc13fc5a135ad55b39` | ISC |
+| `upstream/algorand-python-sdk` | [algorand/py-algorand-sdk](https://github.com/algorand/py-algorand-sdk) | `189855d43cba5d20e66248693d74332052ccb08e` | MIT |
+| `upstream/open-payments-go` | [interledger/open-payments-go](https://github.com/interledger/open-payments-go) | `bedf1cb20940b296ca4a953383fa26488b27b313` | Apache-2.0 |
+| `upstream/open-payments-dotnet` | [interledger/open-payments-dotnet](https://github.com/interledger/open-payments-dotnet) | `fa70cb8d5af4ca9f4e44a11e1117bfdf5d473c3b` | Apache-2.0 |
+| `upstream/paypal-typescript-server-sdk` | [paypal/PayPal-TypeScript-Server-SDK](https://github.com/paypal/PayPal-TypeScript-Server-SDK) | `b02a9b9c8f53418d6278928fa41b174803037277` | PayPal SDK License; currently documents five API endpoint groups |
+| `upstream/xrpl-js` | [XRPLF/xrpl.js](https://github.com/XRPLF/xrpl.js) | `8c2ed7df3b3f2f0cef6c4950d93f35ba78932c0f` | ISC |
+
+The PayPal TypeScript SDK exposes Orders, Payments, Vault, Transaction Search and Subscriptions API controllers. The XRPL JavaScript SDK supports XRP Ledger account operations, transaction submission, payment paths, subscriptions and ledger queries. Neither is connected to customer banking flows by this source-mirror commit.
