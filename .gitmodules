@@ -31,3 +31,6 @@
 [submodule "upstream/stellar-go-sdk"]
 	path = upstream/stellar-go-sdk
 	url = https://github.com/stellar/go-stellar-sdk.git
+[submodule "upstream/open-payments-node"]
+	path = upstream/open-payments-node
+	url = https://github.com/interledger/open-payments-node.git
