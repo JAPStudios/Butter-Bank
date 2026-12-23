@@ -55,3 +55,15 @@
 [submodule "upstream/coinbase-wallet-sdk"]
 	path = upstream/coinbase-wallet-sdk
 	url = https://github.com/coinbase/coinbase-wallet-sdk.git
+[submodule "upstream/cash-app-pay-ios-sdk"]
+	path = upstream/cash-app-pay-ios-sdk
+	url = https://github.com/cashapp/cash-app-pay-ios-sdk.git
+[submodule "upstream/stripe-ios"]
+	path = upstream/stripe-ios
+	url = https://github.com/stripe/stripe-ios.git
+[submodule "upstream/stripe-android"]
+	path = upstream/stripe-android
+	url = https://github.com/stripe/stripe-android.git
+[submodule "upstream/paypal-sdk-client"]
+	path = upstream/paypal-sdk-client
+	url = https://github.com/paypal/paypal-sdk-client.git
