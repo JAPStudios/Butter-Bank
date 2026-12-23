@@ -191,3 +191,7 @@
 [submodule "upstream/zcash-swift-wallet-sdk"]
 	path = upstream/zcash-swift-wallet-sdk
 	url = https://github.com/zcash/zcash-swift-wallet-sdk.git
+
+[submodule "upstream/near-jsonrpc-client-rs"]
+	path = upstream/near-jsonrpc-client-rs
+	url = https://github.com/near/near-jsonrpc-client-rs.git
