@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import calendar
 import hashlib
+import ipaddress
 import json
 import os
 import re
@@ -769,11 +770,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _json_body(self, limit=8192):
+        content_types = self.headers.get_all("Content-Type", [])
+        if len(content_types) != 1 or self.headers.get_content_type() != "application/json":
+            raise ValueError("Content-Type must be application/json")
+        if self.headers.get_all("Transfer-Encoding", []):
+            raise ValueError("Transfer-Encoding is not supported")
+        if self.headers.get_all("Content-Encoding", []):
+            raise ValueError("Content-Encoding is not supported")
         lengths = self.headers.get_all("Content-Length", [])
         if len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdecimal():
             raise ValueError("exactly one Content-Length is required")
         length = int(lengths[0])
-        if length > limit:
+        if not 0 <= length <= limit:
             raise ValueError("request body too large")
         raw = self.rfile.read(length)
         if len(raw) != length:
@@ -848,6 +856,26 @@ class DashboardHandler(BaseHTTPRequestHandler):
         return
 
 
+def create_server(db_path, host="127.0.0.1", port=8001):
+    """Create the dashboard API on an IPv4 loopback address only."""
+    if not isinstance(host, str):
+        raise TypeError("dashboard API host must be an IPv4 loopback address")
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError as exc:
+        raise ValueError("dashboard API host must be an IPv4 loopback address") from exc
+    if not isinstance(address, ipaddress.IPv4Address) or not address.is_loopback:
+        raise ValueError("dashboard API host must be an IPv4 loopback address")
+    if not isinstance(port, int) or isinstance(port, bool) or not 0 <= port <= 65535:
+        raise ValueError("port must be an integer from 0 through 65535")
+    handler = type("ConfiguredDashboardHandler", (DashboardHandler,), {
+        "db_path": os.path.abspath(db_path),
+    })
+    server = ThreadingHTTPServer((host, port), handler)
+    server.daemon_threads = True
+    return server
+
+
 def main():
     parser = argparse.ArgumentParser(description="Butter Bank dashboard API.")
     parser.add_argument("--db", default="butterbank.db")
@@ -863,9 +891,7 @@ def main():
     finally:
         ledger.close()
 
-    DashboardHandler.db_path = os.path.abspath(args.db)
-    server = ThreadingHTTPServer((args.host, args.port), DashboardHandler)
-    server.daemon_threads = True
+    server = create_server(args.db, args.host, args.port)
     print("dashboard api on {}:{}".format(args.host, args.port), flush=True)
     try:
         server.serve_forever()
