@@ -1,5 +1,10 @@
 __pycache__/
 .venv/
+web/node_modules/
+web/dist/
+butterbank.db
+butterbank.db-wal
+butterbank.db-shm
 config.json
 config.bft.json
 data-*.json
