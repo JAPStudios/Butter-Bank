@@ -115,7 +115,8 @@ function moneyFormatter(currency) {
 /** Ledger amounts are integer minor units (cents); the sheet shows whole units. */
 export function formatMoney(minor, currency = FALLBACK_CURRENCY) {
   const value = Number(minor) || 0;
-  const rounded = Math.abs(value) < 50 ? 0 : Math.round(value / 100);
+  const roundedMagnitude = Math.round(Math.abs(value) / 100);
+  const rounded = roundedMagnitude === 0 ? 0 : Math.sign(value) * roundedMagnitude;
   return moneyFormatter(currency).format(rounded);
 }
 
