@@ -34,3 +34,9 @@
 [submodule "upstream/open-payments-node"]
 	path = upstream/open-payments-node
 	url = https://github.com/interledger/open-payments-node.git
+[submodule "upstream/algorand-js-sdk"]
+	path = upstream/algorand-js-sdk
+	url = https://github.com/algorand/js-algorand-sdk.git
+[submodule "upstream/algorand-go-sdk"]
+	path = upstream/algorand-go-sdk
+	url = https://github.com/algorand/go-algorand-sdk.git
