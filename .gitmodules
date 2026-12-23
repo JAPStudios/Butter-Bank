@@ -67,3 +67,31 @@
 [submodule "upstream/paypal-sdk-client"]
 	path = upstream/paypal-sdk-client
 	url = https://github.com/paypal/paypal-sdk-client.git
+
+[submodule "upstream/avalanche-sdk-typescript"]
+	path = upstream/avalanche-sdk-typescript
+	url = https://github.com/ava-labs/avalanche-sdk-typescript.git
+
+[submodule "upstream/cash-app-pay-android-sdk"]
+	path = upstream/cash-app-pay-android-sdk
+	url = https://github.com/cashapp/cash-app-pay-android-sdk.git
+
+[submodule "upstream/coinbase-cdp-sdk"]
+	path = upstream/coinbase-cdp-sdk
+	url = https://github.com/coinbase/cdp-sdk.git
+
+[submodule "upstream/iota-go-sdk"]
+	path = upstream/iota-go-sdk
+	url = https://github.com/iotaledger/iota-sdk-go.git
+
+[submodule "upstream/mobilecoin-android-sdk"]
+	path = upstream/mobilecoin-android-sdk
+	url = https://github.com/mobilecoinofficial/android-sdk.git
+
+[submodule "upstream/mobilecoin-swift-sdk"]
+	path = upstream/mobilecoin-swift-sdk
+	url = https://github.com/mobilecoinofficial/MobileCoin-Swift.git
+
+[submodule "upstream/zcash-android-wallet-sdk"]
+	path = upstream/zcash-android-wallet-sdk
+	url = https://github.com/zcash/zcash-android-wallet-sdk.git
