@@ -1,6 +1,6 @@
 # Upstream source mirrors
 
-The directories below are Git submodules pinned to exact upstream commits. They are source references for review and possible future use; adding a submodule does not wire its SDK into Butter Bank's runtime.
+The directories below are Git submodules pinned to exact upstream commits. They are source references for review and possible future use; adding a submodule does not wire an SDK into Butter Bank's runtime.
 
 | Local path | Upstream repository | Pinned commit | License / status |
 | --- | --- | --- | --- |
@@ -13,5 +13,7 @@ The directories below are Git submodules pinned to exact upstream commits. They 
 | `upstream/open-payments-dotnet` | [interledger/open-payments-dotnet](https://github.com/interledger/open-payments-dotnet) | `fa70cb8d5af4ca9f4e44a11e1117bfdf5d473c3b` | Apache-2.0 |
 | `upstream/paypal-typescript-server-sdk` | [paypal/PayPal-TypeScript-Server-SDK](https://github.com/paypal/PayPal-TypeScript-Server-SDK) | `b02a9b9c8f53418d6278928fa41b174803037277` | PayPal SDK License; currently documents five API endpoint groups |
 | `upstream/xrpl-js` | [XRPLF/xrpl.js](https://github.com/XRPLF/xrpl.js) | `8c2ed7df3b3f2f0cef6c4950d93f35ba78932c0f` | ISC |
+| `upstream/stellar-js-sdk` | [stellar/js-stellar-sdk](https://github.com/stellar/js-stellar-sdk) | `6608b21b42d2f50839068af999e2c329facc2bff` | Apache-2.0 |
+| `upstream/stellar-go-sdk` | [stellar/go-stellar-sdk](https://github.com/stellar/go-stellar-sdk) | `139e828b6cb0dc2f014691fd9ca72bfff4598ee0` | Apache-2.0 |
 
-The PayPal TypeScript SDK exposes Orders, Payments, Vault, Transaction Search and Subscriptions API controllers. The XRPL JavaScript SDK supports XRP Ledger account operations, transaction submission, payment paths, subscriptions and ledger queries. Neither is connected to customer banking flows by this source-mirror commit.
+The PayPal TypeScript SDK exposes Orders, Payments, Vault, Transaction Search and Subscriptions API controllers. The XRPL JavaScript SDK supports XRP Ledger account operations, transaction submission, payment paths, subscriptions and ledger queries. The Stellar JavaScript and Go SDKs provide Horizon and Stellar RPC clients, transaction construction/signing and ledger data utilities. These source mirrors are not connected to customer banking flows by this commit.
