@@ -17,8 +17,11 @@ function isFiniteOrNull(value) {
 }
 
 function isIsoDate(value) {
-  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)
-    && !Number.isNaN(Date.parse(value));
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+  const parsed = new Date(value + "T00:00:00.000Z");
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
 function validateDashboard(data) {
@@ -115,7 +118,8 @@ function moneyFormatter(currency) {
 /** Ledger amounts are integer minor units (cents); the sheet shows whole units. */
 export function formatMoney(minor, currency = FALLBACK_CURRENCY) {
   const value = Number(minor) || 0;
-  const rounded = Math.abs(value) < 50 ? 0 : Math.round(value / 100);
+  const roundedMagnitude = Math.round(Math.abs(value) / 100);
+  const rounded = roundedMagnitude === 0 ? 0 : Math.sign(value) * roundedMagnitude;
   return moneyFormatter(currency).format(rounded);
 }
 
