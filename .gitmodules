@@ -95,3 +95,11 @@
 [submodule "upstream/zcash-android-wallet-sdk"]
 	path = upstream/zcash-android-wallet-sdk
 	url = https://github.com/zcash/zcash-android-wallet-sdk.git
+
+[submodule "upstream/bnb-chain-js-sdk"]
+	path = upstream/bnb-chain-js-sdk
+	url = https://github.com/bnb-chain/javascript-sdk.git
+
+[submodule "upstream/lbry-sdk"]
+	path = upstream/lbry-sdk
+	url = https://github.com/LBRYFoundation/lbry-sdk.git
