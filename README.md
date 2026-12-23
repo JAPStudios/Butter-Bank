@@ -260,3 +260,32 @@ that a Column program is approved for production or implement customer
 onboarding, KYC/KYB, account opening, transfers, cards, webhooks, or ledger
 reconciliation. Those workflows must be implemented against their individual
 Column API schemas and the applicable program requirements.
+
+
+## React dashboard
+
+The React dashboard source is in `web/`; its read-only JSON service is
+`dashboard_api.py`. For local development, start the API from the repository
+root:
+
+```sh
+python -m pip install -r milkchain/requirements.txt
+python dashboard_api.py --db butterbank.db --host 127.0.0.1 --port 8001
+```
+
+In a second terminal, start the Vite development server:
+
+```sh
+cd web
+npm ci
+npm run dev
+```
+
+The Vite server proxies `/api` requests to the local API on port 8001. Build
+the static frontend with `npm run build` from `web/`.
+
+The dashboard API does not create synthetic financial activity on startup.
+Synthetic sample transactions are available only when explicitly requested
+with `--seed-demo`. The dashboard currently reads the demonstration owner
+reference `butter-bank-demo`; it is not yet connected to authenticated
+customer sessions or suitable for public exposure of customer financial data.
