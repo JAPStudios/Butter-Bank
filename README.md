@@ -123,9 +123,9 @@ There is no `index.html`: the HTML document is rendered on the server from `src/
 This folder contains the backend code files for your site. These files correspond to the ones found in the [**Backend**](https://support.wix.com/en/article/velo-working-with-the-velo-sidebar#backend) section of the **Public & Backend** 
 ![image](https://user-images.githubusercontent.com/89579857/184862813-e55cdd98-b723-4d64-b73c-593eb9af21c7.png) tab in the Velo sidebar. Add the following files to this folder to include them in your site:
 + [**Web Modules:**](https://support.wix.com/en/article/velo-web-modules-calling-backend-code-from-the-frontend)  
-  These are files that allow you to expose functions in your site's backend that you can run in your frontend code. These files require a `.jsw` file extension.
+  These files expose backend functions that frontend code can call. For current Velo web methods, use the `.web.js` extension and `webMethod()` from [`@wix/web-methods`](https://dev.wix.com/docs/sdk/core-modules/web-methods/web-method). The `.jsw` extension is the legacy web-module format and remains supported for backward compatibility.
   >**Note:**  
-  >You can't change [web module permissions](https://support.wix.com/en/article/velo-about-web-module-permissions) in Wix editors when using Git Integration & Wix CLI. Instead, use the [permissions.json](#permissionsjson) file to set function permissions.
+  >For legacy `.jsw` modules in Git Integration & Wix CLI, set function permissions in the [permissions.json](#permissionsjson) file. Current `.web.js` methods declare their permissions with `webMethod()`.
 
 + **data.js**  
   A file for [adding data hooks](https://support.wix.com/en/article/velo-using-data-hooks) to your site's collections.
