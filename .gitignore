@@ -22,4 +22,5 @@ local.properties
 *.apk
 .fake
 
-/milkchain-rs/target/
+/target/
+
