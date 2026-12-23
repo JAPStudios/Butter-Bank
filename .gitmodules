@@ -49,3 +49,9 @@
 [submodule "upstream/coinbase-mesh-sdk-go"]
 	path = upstream/coinbase-mesh-sdk-go
 	url = https://github.com/coinbase/mesh-sdk-go.git
+[submodule "upstream/iota-rust-sdk"]
+	path = upstream/iota-rust-sdk
+	url = https://github.com/iotaledger/iota-rust-sdk.git
+[submodule "upstream/coinbase-wallet-sdk"]
+	path = upstream/coinbase-wallet-sdk
+	url = https://github.com/coinbase/coinbase-wallet-sdk.git
