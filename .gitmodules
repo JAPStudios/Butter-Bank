@@ -187,3 +187,7 @@
 [submodule "upstream/stellar-passkey-kit"]
 	path = upstream/stellar-passkey-kit
 	url = https://github.com/stellar/passkey-kit.git
+
+[submodule "upstream/zcash-swift-wallet-sdk"]
+	path = upstream/zcash-swift-wallet-sdk
+	url = https://github.com/zcash/zcash-swift-wallet-sdk.git
