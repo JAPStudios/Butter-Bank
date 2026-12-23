@@ -10,3 +10,12 @@
 [submodule "upstream/xrpl-py"]
 	path = upstream/xrpl-py
 	url = https://github.com/XRPLF/xrpl-py.git
+[submodule "upstream/algorand-python-sdk"]
+	path = upstream/algorand-python-sdk
+	url = https://github.com/algorand/py-algorand-sdk.git
+[submodule "upstream/open-payments-go"]
+	path = upstream/open-payments-go
+	url = https://github.com/interledger/open-payments-go.git
+[submodule "upstream/open-payments-dotnet"]
+	path = upstream/open-payments-dotnet
+	url = https://github.com/interledger/open-payments-dotnet.git
