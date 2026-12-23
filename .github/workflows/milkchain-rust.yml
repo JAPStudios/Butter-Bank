@@ -3,19 +3,20 @@ name: Milkchain Rust tests
 on:
   push:
     paths:
-      - "milkchain-rs/**"
+      - "Cargo.toml"
+      - "src/lib.rs"
+      - "tests/consensus.rs"
       - ".github/workflows/milkchain-rust.yml"
   pull_request:
     paths:
-      - "milkchain-rs/**"
+      - "Cargo.toml"
+      - "src/lib.rs"
+      - "tests/consensus.rs"
       - ".github/workflows/milkchain-rust.yml"
 
 jobs:
   rust-tests:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: milkchain-rs
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
