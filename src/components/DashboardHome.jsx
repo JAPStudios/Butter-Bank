@@ -30,7 +30,9 @@ export default function DashboardHome() {
 
   const data = state.data;
   const months = data?.months ?? [];
-  const month = months[selected] ?? months[months.length - 1] ?? null;
+  const month = data?.has_activity
+    ? (months[selected] ?? months[months.length - 1] ?? null)
+    : null;
 
   return (
     <section className="smd-section">
@@ -39,7 +41,7 @@ export default function DashboardHome() {
           <p className="smd-eyebrow">butter bank</p>
           <div className="smd-head-row">
             <h1 className="smd-code">
-              {month ? `${month.short}-${month.key.slice(2, 4)}` : "—"}
+              {month ? month.short + "-" + month.key.slice(2, 4) : "—"}
             </h1>
             <div className="smd-head-right">MONEY OVERVIEW</div>
           </div>
@@ -51,6 +53,9 @@ export default function DashboardHome() {
           )}
           {state.status === "error" && (
             <p className="smd-status smd-status--error" role="alert">{state.error}</p>
+          )}
+          {state.status === "ready" && !data.has_activity && (
+            <p className="smd-status" role="status">No ledger activity is available for this account yet.</p>
           )}
 
           {month && (

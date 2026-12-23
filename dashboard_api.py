@@ -226,6 +226,7 @@ def build_dashboard(conn, now=None):
 
     current = months[-1]
     return {
+        "has_activity": bool(rows),
         "currency": CURRENCY,
         "decimals": DECIMALS,
         "as_of": now.isoformat(),
