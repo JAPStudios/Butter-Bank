@@ -8,7 +8,7 @@ const apiTarget = process.env.VITE_API_TARGET || "http://127.0.0.1:8001";
 export default defineConfig({
   plugins: [react()],
   server: {
-    host: "0.0.0.0",
+    host: "127.0.0.1",
     port: 3000,
     strictPort: true,
     proxy: {
