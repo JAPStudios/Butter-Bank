@@ -1,0 +1,12 @@
+[submodule "upstream/open-payments-python-sdk"]
+	path = upstream/open-payments-python-sdk
+	url = https://github.com/interledger/open-payments-python-sdk.git
+[submodule "upstream/stripe-python"]
+	path = upstream/stripe-python
+	url = https://github.com/stripe/stripe-python.git
+[submodule "upstream/paypal-python-server-sdk"]
+	path = upstream/paypal-python-server-sdk
+	url = https://github.com/paypal/PayPal-Python-Server-SDK.git
+[submodule "upstream/xrpl-py"]
+	path = upstream/xrpl-py
+	url = https://github.com/XRPLF/xrpl-py.git
