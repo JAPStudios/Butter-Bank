@@ -206,7 +206,9 @@ impl BftChain {
             chain_id: self.chain_id.clone(), height: 0, round: 0,
             previous_hash: "0".repeat(64), timestamp: 0, transactions: Vec::new(),
         };
-        let hash = sha256_hex(&canonical(&header)?);
+        let mut commitment = b"milkchain-genesis-v1".to_vec();
+        commitment.extend(canonical(&(&header, &self.validators, &self.genesis_allocations))?);
+        let hash = sha256_hex(&commitment);
         Ok(Block { header, hash, prevotes: Vec::new(), precommits: Vec::new() })
     }
 

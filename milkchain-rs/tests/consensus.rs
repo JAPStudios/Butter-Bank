@@ -145,3 +145,38 @@ fn failed_persistence_does_not_advance_in_memory_chain() {
     assert_eq!(chain.height(), 0);
     assert_eq!(chain.blocks().len(), 1);
 }
+
+
+#[test]
+fn genesis_hash_commits_to_validator_set_and_allocations() {
+    let keys: Vec<_> = (0..4).map(|_| key()).collect();
+    let validators_a = validators(&keys);
+    let mut allocations_a = BTreeMap::new();
+    allocations_a.insert(hex::encode(key().verifying_key().as_bytes()), 100);
+    let chain_a = BftChain::new(
+        "milkchain-genesis-binding",
+        validators_a.clone(),
+        allocations_a.clone(),
+        None,
+    ).unwrap();
+
+    let mut allocations_b = allocations_a.clone();
+    allocations_b.insert(hex::encode(key().verifying_key().as_bytes()), 200);
+    let chain_b = BftChain::new(
+        "milkchain-genesis-binding",
+        validators_a,
+        allocations_b,
+        None,
+    ).unwrap();
+
+    let validators_c = validators(&[key(), key(), key(), key()]);
+    let chain_c = BftChain::new(
+        "milkchain-genesis-binding",
+        validators_c,
+        allocations_a,
+        None,
+    ).unwrap();
+
+    assert_ne!(chain_a.tip(), chain_b.tip());
+    assert_ne!(chain_a.tip(), chain_c.tip());
+}
