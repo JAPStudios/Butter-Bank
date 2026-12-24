@@ -456,6 +456,8 @@ class FinancialLedger:
             destination = self.account(destination_id)
             if source["owner_ref"] != owner_ref:
                 raise AccountAccessDenied("source account is not owned by the authenticated account owner")
+            if destination["account_type"] == "clearing" or destination["allow_negative"]:
+                raise LedgerError("destination account is not eligible for customer transfers")
             if source["currency_code"] != destination["currency_code"]:
                 raise LedgerError("one transfer cannot mix currencies")
             scoped_key = "transfer:" + hashlib.sha256(
