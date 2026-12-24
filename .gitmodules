@@ -243,3 +243,23 @@
 [submodule "upstream/stellar-rs-rpc-client"]
 	path = upstream/stellar-rs-rpc-client
 	url = https://github.com/stellar/rs-stellar-rpc-client.git
+
+[submodule "upstream/near-jsonrpc-client-py"]
+	path = upstream/near-jsonrpc-client-py
+	url = https://github.com/near/near-jsonrpc-client-py.git
+
+[submodule "upstream/near-jsonrpc-client-kotlin"]
+	path = upstream/near-jsonrpc-client-kotlin
+	url = https://github.com/near/near-jsonrpc-client-kotlin.git
+
+[submodule "upstream/coinbase-advanced-py"]
+	path = upstream/coinbase-advanced-py
+	url = https://github.com/coinbase/coinbase-advanced-py.git
+
+[submodule "upstream/coinbase-prime-sdk-py"]
+	path = upstream/coinbase-prime-sdk-py
+	url = https://github.com/coinbase/prime-sdk-py.git
+
+[submodule "upstream/coinbase-prime-sdk-java"]
+	path = upstream/coinbase-prime-sdk-java
+	url = https://github.com/coinbase/prime-sdk-java.git
