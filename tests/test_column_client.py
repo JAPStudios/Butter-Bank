@@ -16,12 +16,20 @@ from column_client import (
 class _Response:
     def __init__(self, payload):
         self.payload = payload
+        self.read_sizes = []
+
     def __enter__(self):
         return self
+
     def __exit__(self, *args):
         return False
-    def read(self):
-        return json.dumps(self.payload).encode("utf-8")
+
+    def read(self, size=-1):
+        self.read_sizes.append(size)
+        raw = self.payload if isinstance(self.payload, bytes) else json.dumps(
+            self.payload
+        ).encode("utf-8")
+        return raw if size < 0 else raw[:size]
 
 
 class ColumnClientTests(unittest.TestCase):
@@ -45,7 +53,6 @@ class ColumnClientTests(unittest.TestCase):
             with self.subTest(path=path):
                 with self.assertRaises(ValueError):
                     client.request("GET", path)
-
 
     def test_redirect_handler_rejects_external_redirect_without_following_it(self):
         handler = _RejectRedirectHandler()
@@ -74,6 +81,20 @@ class ColumnClientTests(unittest.TestCase):
         self.assertEqual(request.full_url, "https://api.column.com/entities?limit=1")
         self.assertEqual(request.get_header("Authorization"), client._authorization_header())
         self.assertEqual(opener.open.call_args.kwargs["timeout"], client.TIMEOUT_SECONDS)
+
+    @patch("column_client.build_opener")
+    def test_rejects_response_larger_than_configured_limit(self, build_opener):
+        client = ColumnClient("test_example")
+        response = _Response(b"x" * (client.MAX_RESPONSE_BYTES + 1))
+        build_opener.return_value.open.return_value = response
+
+        with self.assertRaisesRegex(
+            ColumnAPIError, "response exceeds the permitted size"
+        ) as caught:
+            client.request("GET", "/entities?limit=1")
+
+        self.assertIsNone(caught.exception.status)
+        self.assertEqual(response.read_sizes, [client.MAX_RESPONSE_BYTES + 1])
 
     @patch("column_client.build_opener")
     def test_http_error_is_sanitized(self, build_opener):
