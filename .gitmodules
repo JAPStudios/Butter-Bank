@@ -195,3 +195,51 @@
 [submodule "upstream/near-jsonrpc-client-rs"]
 	path = upstream/near-jsonrpc-client-rs
 	url = https://github.com/near/near-jsonrpc-client-rs.git
+
+[submodule "upstream/stripe-node"]
+	path = upstream/stripe-node
+	url = https://github.com/stripe/stripe-node.git
+
+[submodule "upstream/stripe-go"]
+	path = upstream/stripe-go
+	url = https://github.com/stripe/stripe-go.git
+
+[submodule "upstream/stripe-php"]
+	path = upstream/stripe-php
+	url = https://github.com/stripe/stripe-php.git
+
+[submodule "upstream/stripe-ruby"]
+	path = upstream/stripe-ruby
+	url = https://github.com/stripe/stripe-ruby.git
+
+[submodule "upstream/stripe-dotnet"]
+	path = upstream/stripe-dotnet
+	url = https://github.com/stripe/stripe-dotnet.git
+
+[submodule "upstream/near-api-js"]
+	path = upstream/near-api-js
+	url = https://github.com/near/near-api-js.git
+
+[submodule "upstream/near-api-rs"]
+	path = upstream/near-api-rs
+	url = https://github.com/near/near-api-rs.git
+
+[submodule "upstream/near-jsonrpc-client-ts"]
+	path = upstream/near-jsonrpc-client-ts
+	url = https://github.com/near/near-jsonrpc-client-ts.git
+
+[submodule "upstream/xrpl-go"]
+	path = upstream/xrpl-go
+	url = https://github.com/XRPLF/xrpl-go.git
+
+[submodule "upstream/xrpl-clio"]
+	path = upstream/xrpl-clio
+	url = https://github.com/XRPLF/clio.git
+
+[submodule "upstream/stellar-rs-soroban-sdk"]
+	path = upstream/stellar-rs-soroban-sdk
+	url = https://github.com/stellar/rs-soroban-sdk.git
+
+[submodule "upstream/stellar-rs-rpc-client"]
+	path = upstream/stellar-rs-rpc-client
+	url = https://github.com/stellar/rs-stellar-rpc-client.git
