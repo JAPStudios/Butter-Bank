@@ -244,3 +244,11 @@
 [submodule "upstream/venmo-core"]
 	path = upstream/venmo-core
 	url = https://github.com/venmo/VENCore.git
+
+[submodule "upstream/stripe-mpp-rb"]
+	path = upstream/stripe-mpp-rb
+	url = https://github.com/stripe/mpp-rb.git
+
+[submodule "upstream/stripe-mpp-java"]
+	path = upstream/stripe-mpp-java
+	url = https://github.com/stripe/mpp-java.git
