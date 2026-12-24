@@ -221,8 +221,13 @@ class FinancialLedgerTests(unittest.TestCase):
         overdraft_destination = self.ledger.create_account(
             "special-purpose", "USD", "suspense", allow_negative=True
         )
+        mixed_case_clearing = self.ledger.create_account(
+            "special-purpose", "USD", "Clearing"
+        )
 
-        for destination in (self.usd_clearing, overdraft_destination):
+        for destination in (
+            self.usd_clearing, overdraft_destination, mixed_case_clearing
+        ):
             with self.subTest(destination=destination):
                 with self.assertRaisesRegex(
                     LedgerError, "destination account is not eligible"
@@ -235,6 +240,7 @@ class FinancialLedgerTests(unittest.TestCase):
         self.assertEqual(self.ledger.balance_minor(self.usd_a), 1200)
         self.assertEqual(self.ledger.balance_minor(self.usd_clearing), -1200)
         self.assertEqual(self.ledger.balance_minor(overdraft_destination), 0)
+        self.assertEqual(self.ledger.balance_minor(mixed_case_clearing), 0)
 
     def test_internal_transfer_rejects_unauthorized_source(self):
         self.ledger.post("fund-a", "Fund source account", [
