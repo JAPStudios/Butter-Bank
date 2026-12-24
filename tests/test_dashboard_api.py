@@ -64,6 +64,29 @@ class DashboardSeedTests(unittest.TestCase):
             ["checking", "savings", "investments", "credit"],
         )
 
+    def test_transactions_exclude_other_owners(self):
+        foreign_checking = self.ledger.create_account(
+            "other-owner", "USD", "checking"
+        )
+        foreign_clearing = self.ledger.create_account(
+            "other-owner", "USD", "opening", allow_negative=True
+        )
+        self.ledger.post(
+            "foreign-private-transaction",
+            "CONFIDENTIAL OTHER CUSTOMER DESCRIPTION",
+            [
+                (foreign_checking, 2500),
+                (foreign_clearing, -2500),
+            ],
+        )
+
+        transactions = dashboard_api._build_transactions(self.conn)
+
+        self.assertNotIn(
+            "CONFIDENTIAL OTHER CUSTOMER DESCRIPTION",
+            [item["description"] for item in transactions],
+        )
+
     def test_recent_activity_is_classified(self):
         recent = self.payload["recent"]
         self.assertTrue(recent)

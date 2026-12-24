@@ -366,12 +366,15 @@ def _build_transactions(conn, limit=60):
     """Group the latest journal transactions into one row per posting."""
     tx_rows = conn.execute(
         """
-        SELECT transaction_id, description, created_at
-        FROM journal_transactions
-        ORDER BY created_at DESC, rowid DESC
+        SELECT DISTINCT t.transaction_id, t.description, t.created_at
+        FROM journal_transactions t
+        JOIN journal_entries e USING (transaction_id)
+        JOIN accounts a USING (account_id)
+        WHERE a.owner_ref = ?
+        ORDER BY t.created_at DESC, t.rowid DESC
         LIMIT ?
         """,
-        (limit,),
+        (OWNER_REF, limit),
     ).fetchall()
     if not tx_rows:
         return []
