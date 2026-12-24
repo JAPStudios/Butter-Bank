@@ -281,9 +281,18 @@ class FinancialLedger:
             sort_keys=True, separators=(",", ":"),
         )
 
-    def _normalize_posting(self, idempotency_key, description, entries):
+    def _normalize_posting(self, idempotency_key, description, entries, created_at=None):
         key = self._text(idempotency_key, "idempotency key")
         description = self._text(description, "description")
+        if created_at is not None:
+            created_at = self._text(created_at, "created_at")
+            try:
+                parsed_created_at = datetime.fromisoformat(created_at)
+            except ValueError as exc:
+                raise LedgerError("created_at must be an ISO-8601 timestamp") from exc
+            if parsed_created_at.tzinfo is None or parsed_created_at.utcoffset() is None:
+                raise LedgerError("created_at must include a timezone")
+            created_at = parsed_created_at.isoformat()
         if isinstance(entries, (str, bytes)):
             raise LedgerError("entries must be an iterable of account postings")
         try:
@@ -306,9 +315,9 @@ class FinancialLedger:
             raise LedgerError("each account may appear only once per journal transaction")
         if sum(amount for _, amount in normalized) != 0:
             raise LedgerError("journal transaction must balance to zero")
-        return key, description, normalized
+        return key, description, normalized, created_at
 
-    def _post_unlocked(self, key, description, normalized):
+    def _post_unlocked(self, key, description, normalized, created_at=None):
         """Write one posting while the caller owns an active DB transaction."""
         account_rows = []
         for account_id, amount in normalized:
@@ -348,7 +357,7 @@ class FinancialLedger:
                     "posting would make account negative: " + row["account_id"]
                 )
         transaction_id = str(uuid.uuid4())
-        created_at = datetime.now(timezone.utc).isoformat()
+        created_at = created_at or datetime.now(timezone.utc).isoformat()
         self._db.execute(
             "INSERT INTO journal_transactions(transaction_id, idempotency_key, "
             "content_hash, description, created_at) VALUES (?, ?, ?, ?, ?)",
@@ -362,9 +371,11 @@ class FinancialLedger:
         )
         return transaction_id
 
-    def post(self, idempotency_key, description, entries):
-        """Commit one balanced journal transaction."""
-        return self.post_batch([(idempotency_key, description, entries)])[0]
+    def post(self, idempotency_key, description, entries, created_at=None):
+        """Commit one balanced journal transaction with an optional event timestamp."""
+        return self.post_batch([
+            (idempotency_key, description, entries, created_at)
+        ])[0]
 
     def post_batch(self, postings):
         """Commit multiple balanced journal transactions atomically."""
@@ -376,9 +387,9 @@ class FinancialLedger:
             raise LedgerError("postings must be iterable") from exc
         normalized_batch = []
         for item in batch:
-            if not isinstance(item, (tuple, list)) or len(item) != 3:
+            if not isinstance(item, (tuple, list)) or len(item) not in (3, 4):
                 raise LedgerError(
-                    "each batch item must contain an idempotency key, description, and entries"
+                    "each batch item must contain an idempotency key, description, entries, and optional timestamp"
                 )
             normalized_batch.append(self._normalize_posting(*item))
         if not normalized_batch:
@@ -387,8 +398,8 @@ class FinancialLedger:
             self._db.execute("BEGIN IMMEDIATE")
             try:
                 transaction_ids = [
-                    self._post_unlocked(key, description, entries)
-                    for key, description, entries in normalized_batch
+                    self._post_unlocked(key, description, entries, created_at)
+                    for key, description, entries, created_at in normalized_batch
                 ]
                 self._db.execute("COMMIT")
                 return transaction_ids
