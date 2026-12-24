@@ -11,7 +11,7 @@ export async function readBoundedJson(response, maxBytes = MAX_COLUMN_RESPONSE_B
 
   const declaredLength = response?.headers?.get?.("content-length");
   if (declaredLength !== null && declaredLength !== undefined) {
-    if (!/^\\d+$/.test(declaredLength.trim())) {
+    if (!/^\d+$/.test(declaredLength.trim())) {
       throw new Error("Column API returned an invalid response length");
     }
     if (Number(declaredLength) > maxBytes) {
