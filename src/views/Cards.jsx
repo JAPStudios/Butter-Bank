@@ -55,7 +55,7 @@ export default function Cards({ data }) {
                       <span className="fb-row-sub">{card.pocket} · {card.kind}</span>
                     </div>
                     <div className="fb-right">
-                      {card.limit_minor != null ? (
+                      {Number.isSafeInteger(card.limit_minor) && card.limit_minor > 0 ? (
                         <>
                           <span className="fb-strong">
                             {formatMoneyExact(card.spent_minor ?? 0, data.currency)} of{" "}
@@ -64,15 +64,17 @@ export default function Cards({ data }) {
                           <span className="fb-meter is-tight">
                             <span
                               style={{
-                                width: `${Math.min(100, Math.round(((card.spent_minor ?? 0) / card.limit_minor) * 100))}%`,
+                                width: `${Math.max(0, Math.min(100, Math.round(((card.spent_minor ?? 0) / card.limit_minor) * 100)))}%`,
                               }}
                             />
                           </span>
                         </>
-                      ) : (
+                      ) : card.limit_minor == null ? (
                         <Pill tone="sage">
                           <Icon name="check" size={12} /> Active
                         </Pill>
+                      ) : (
+                        <span className="fb-muted" role="status">Limit unavailable</span>
                       )}
                     </div>
                   </li>
