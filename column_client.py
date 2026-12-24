@@ -38,6 +38,7 @@ class ColumnClient:
 
     BASE_URL = "https://api.column.com"
     TIMEOUT_SECONDS = 20
+    MAX_RESPONSE_BYTES = 1024 * 1024
 
     def __init__(self, api_key: str | None = None):
         key = api_key if api_key is not None else os.environ.get("COLUMN_API_KEY")
@@ -96,7 +97,11 @@ class ColumnClient:
         try:
             opener = build_opener(_RejectRedirectHandler())
             with opener.open(request, timeout=self.TIMEOUT_SECONDS) as response:
-                raw = response.read()
+                raw = response.read(self.MAX_RESPONSE_BYTES + 1)
+            if len(raw) > self.MAX_RESPONSE_BYTES:
+                raise ColumnAPIError(
+                    None, "Column API response exceeds the permitted size"
+                )
         except HTTPError as exc:
             # Do not include response bodies: they may contain financial data.
             raise ColumnAPIError(exc.code, f"Column API returned HTTP {exc.code}") from None
