@@ -643,21 +643,20 @@ def seed_demo(ledger, db_path, today=None):
         )
 
     window = month_window(today)
-    posted = []
     counter = 0
 
     def post(year, month, day, description, entries):
         nonlocal counter
         counter += 1
-        transaction_id = ledger.post(
+        created_at = datetime(
+            year, month, day, 9, 0, tzinfo=timezone.utc
+        ).isoformat()
+        ledger.post(
             "seed:{}:{}".format(month_key(date(year, month, 1)), counter),
             description,
             entries,
+            created_at=created_at,
         )
-        posted.append((
-            datetime(year, month, day, 9, 0, tzinfo=timezone.utc).isoformat(),
-            transaction_id,
-        ))
 
     for index, key in enumerate(window):
         year, month = (int(part) for part in key.split("-"))
@@ -744,14 +743,8 @@ def seed_demo(ledger, db_path, today=None):
             (accounts["investments"], SEED_INVESTMENT_TRANSFER_MINOR),
         ])
 
-    # The ledger stamps every posting with the current time; back-date the demo
-    # history so the monthly aggregates are real. created_at is not part of the
-    # hashed journal content, so verify_integrity() still passes.
-    with sqlite3.connect(db_path) as db:
-        db.executemany(
-            "UPDATE journal_transactions SET created_at=? WHERE transaction_id=?",
-            [(created_at, transaction_id) for created_at, transaction_id in posted],
-        )
+    # Event timestamps are supplied at posting time and remain immutable with
+    # the rest of each journal transaction.
     return True
 
 
