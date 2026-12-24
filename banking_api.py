@@ -126,10 +126,22 @@ class BankingAPIHandler(BaseHTTPRequestHandler):
         raw = self.rfile.read(length)
         if len(raw) != length:
             raise ValueError("incomplete request body")
-        payload = json.loads(raw.decode("utf-8"))
+        payload = json.loads(
+            raw.decode("utf-8"),
+            object_pairs_hook=self._reject_duplicate_json_keys,
+        )
         if not isinstance(payload, dict):
             raise ValueError("JSON request body must be an object")
         return payload
+
+    @staticmethod
+    def _reject_duplicate_json_keys(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate JSON object key")
+            result[key] = value
+        return result
 
     def _handle_errors(self, operation):
         try:
