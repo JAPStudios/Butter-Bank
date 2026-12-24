@@ -121,6 +121,29 @@ class FinancialLedger:
                 );
                 CREATE INDEX IF NOT EXISTS journal_entries_account_idx
                     ON journal_entries(account_id, entry_id);
+
+                -- Financial journal records are append-only. Corrections must
+                -- be represented by compensating postings, never mutation.
+                CREATE TRIGGER IF NOT EXISTS journal_transactions_no_update
+                BEFORE UPDATE ON journal_transactions
+                BEGIN
+                    SELECT RAISE(ABORT, 'journal transactions are append-only');
+                END;
+                CREATE TRIGGER IF NOT EXISTS journal_transactions_no_delete
+                BEFORE DELETE ON journal_transactions
+                BEGIN
+                    SELECT RAISE(ABORT, 'journal transactions are append-only');
+                END;
+                CREATE TRIGGER IF NOT EXISTS journal_entries_no_update
+                BEFORE UPDATE ON journal_entries
+                BEGIN
+                    SELECT RAISE(ABORT, 'journal entries are append-only');
+                END;
+                CREATE TRIGGER IF NOT EXISTS journal_entries_no_delete
+                BEFORE DELETE ON journal_entries
+                BEGIN
+                    SELECT RAISE(ABORT, 'journal entries are append-only');
+                END;
             """)
 
     @staticmethod
