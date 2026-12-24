@@ -56,6 +56,24 @@ class UnsupportedMethodConnectionTests(unittest.TestCase):
             "JPY",
         )
 
+    def test_duplicate_json_fields_are_rejected_without_opening_an_account(self):
+        body = '{"currency_code":"USD","currency_code":"EUR"}'
+        self.connection.request(
+            "POST",
+            "/accounts",
+            body=body,
+            headers={
+                "Authorization": "Bearer test-credential",
+                "Content-Type": "application/json",
+            },
+        )
+        response = self.connection.getresponse()
+        self.assertEqual(response.status, 400)
+        self.assertEqual(json.loads(response.read().decode("utf-8")), {
+            "error": "invalid_request"
+        })
+        self.assertEqual(self.ledger.accounts_for_owner("owner-1"), [])
+
     def test_unsupported_methods_close_connection_before_unread_body_can_be_parsed(self):
         for method in ("PUT", "PATCH", "DELETE"):
             with self.subTest(method=method):
