@@ -42,7 +42,11 @@ class DashboardSeedTests(unittest.TestCase):
 
     def test_income_and_spend_are_aggregated_from_journal(self):
         january = self.payload["months"][0]
-        self.assertEqual(january["income_minor"], dashboard_api.SEED_SALARY_MINOR)
+        self.assertEqual(
+            january["income_minor"],
+            dashboard_api.SEED_SALARY_MINOR
+            + sum(amount for _, _, amount, _ in dashboard_api.SEED_INVOICES),
+        )
         self.assertGreater(january["spend_minor"], 0)
         self.assertEqual(
             january["saved_minor"], january["income_minor"] - january["spend_minor"]
