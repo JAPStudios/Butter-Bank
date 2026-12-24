@@ -42,7 +42,8 @@
 	url = https://github.com/algorand/go-algorand-sdk.git
 [submodule "upstream/near-sdk-rs"]
 	path = upstream/near-sdk-rs
-	url = https://github.com/near/near-sdk-rs.git[submodule "upstream/coinbase-mesh-sdk-go"]
+	url = https://github.com/near/near-sdk-rs.git
+[submodule "upstream/coinbase-mesh-sdk-go"]
 	path = upstream/coinbase-mesh-sdk-go
 	url = https://github.com/coinbase/mesh-sdk-go.git
 [submodule "upstream/iota-rust-sdk"]
