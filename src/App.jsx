@@ -111,8 +111,8 @@ export default function App() {
         </nav>
         <div className="fb-sidebar-foot">
           <p>
-            Butter is a financial technology company, not a bank. Banking services provided by
-            Lead Bank, Member FDIC.
+            Butter Bank is a financial technology project. This dashboard does not provide
+            deposit accounts or payment services.
           </p>
         </div>
       </aside>
