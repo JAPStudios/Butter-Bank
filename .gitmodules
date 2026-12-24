@@ -260,3 +260,11 @@
 [submodule "upstream/paypal-v6-web-sdk-sample"]
 	path = upstream/paypal-v6-web-sdk-sample
 	url = https://github.com/paypal-examples/v6-web-sdk-sample-integration.git
+
+[submodule "upstream/mobilecoin-core"]
+	path = upstream/mobilecoin-core
+	url = https://github.com/mobilecoinfoundation/mobilecoin.git
+
+[submodule "upstream/vertcoin-core"]
+	path = upstream/vertcoin-core
+	url = https://github.com/vertcoin-project/vertcoin-core.git
