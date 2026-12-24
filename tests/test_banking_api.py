@@ -74,6 +74,30 @@ class UnsupportedMethodConnectionTests(unittest.TestCase):
         })
         self.assertEqual(self.ledger.accounts_for_owner("owner-1"), [])
 
+    def test_self_transfer_is_rejected_as_invalid_request(self):
+        account_id = self.ledger.create_account("owner-1", "USD")
+        body = json.dumps({
+            "source_account_id": account_id,
+            "destination_account_id": account_id,
+            "amount_minor": 1,
+            "idempotency_key": "self-transfer",
+        })
+        self.connection.request(
+            "POST",
+            "/transfers",
+            body=body,
+            headers={
+                "Authorization": "Bearer test-credential",
+                "Content-Type": "application/json",
+            },
+        )
+        response = self.connection.getresponse()
+        self.assertEqual(response.status, 400)
+        self.assertEqual(json.loads(response.read().decode("utf-8")), {
+            "error": "invalid_request"
+        })
+        self.assertEqual(self.ledger.journal(account_id), [])
+
     def test_unsupported_methods_close_connection_before_unread_body_can_be_parsed(self):
         for method in ("PUT", "PATCH", "DELETE"):
             with self.subTest(method=method):
