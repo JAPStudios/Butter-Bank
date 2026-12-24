@@ -48,6 +48,7 @@ class FinancialLedgerTests(unittest.TestCase):
         self.ledger.post("audit-tamper", "Tamper test", [
             (self.usd_a, 100), (self.usd_clearing, -100),
         ])
+        self.ledger._db.execute("DROP TRIGGER journal_entries_no_update")
         self.ledger._db.execute(
             "UPDATE journal_entries SET amount_minor=amount_minor+1 "
             "WHERE transaction_id=(SELECT transaction_id FROM journal_transactions "
@@ -75,6 +76,32 @@ class FinancialLedgerTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(LedgerError, "content hash mismatch"):
             self.ledger.verify_integrity()
+
+    def test_journal_records_are_append_only(self):
+        transaction_id = self.ledger.post("immutable", "Immutable journal", [
+            (self.usd_a, 100), (self.usd_clearing, -100),
+        ])
+        with self.assertRaisesRegex(Exception, "append-only"):
+            self.ledger._db.execute(
+                "UPDATE journal_entries SET amount_minor=amount_minor+1 "
+                "WHERE transaction_id=?", (transaction_id,)
+            )
+        with self.assertRaisesRegex(Exception, "append-only"):
+            self.ledger._db.execute(
+                "DELETE FROM journal_entries WHERE transaction_id=?",
+                (transaction_id,),
+            )
+        with self.assertRaisesRegex(Exception, "append-only"):
+            self.ledger._db.execute(
+                "UPDATE journal_transactions SET description='rewritten' "
+                "WHERE transaction_id=?", (transaction_id,)
+            )
+        with self.assertRaisesRegex(Exception, "append-only"):
+            self.ledger._db.execute(
+                "DELETE FROM journal_transactions WHERE transaction_id=?",
+                (transaction_id,),
+            )
+        self.assertEqual(self.ledger.verify_integrity()["ok"], True)
 
     def test_usd_uses_cents_and_jpy_uses_whole_yen(self):
         self.assertEqual(self.ledger.currency("USD")["minor_unit_exponent"], 2)
