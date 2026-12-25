@@ -173,6 +173,14 @@ class FinancialLedgerTests(unittest.TestCase):
         self.assertEqual(self.ledger.balance_minor(self.usd_a), 250)
         self.assertEqual(len(self.ledger.journal(self.usd_a)), 1)
 
+    def test_explicit_empty_account_id_is_rejected_instead_of_replaced(self):
+        for account_id in ("", "   ", 0, False):
+            with self.subTest(account_id=account_id):
+                with self.assertRaisesRegex(LedgerError, "account ID"):
+                    self.ledger.create_account(
+                        "customer-a", "USD", account_id=account_id
+                    )
+
     def test_owner_account_listing_is_scoped(self):
         accounts = self.ledger.accounts_for_owner("customer-a")
         self.assertEqual(
