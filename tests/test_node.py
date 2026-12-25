@@ -145,6 +145,51 @@ class ChainValidationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             Chain(cfg, Path(self.temp.name) / "bad-peers.json")
 
+    def test_peer_urls_require_https_outside_loopback(self):
+        from node import validate_peer_url
+
+        self.assertEqual(
+            validate_peer_url("http://127.0.0.1:8333/"),
+            "http://127.0.0.1:8333",
+        )
+        self.assertEqual(
+            validate_peer_url("http://[::1]:8333"),
+            "http://[::1]:8333",
+        )
+        self.assertEqual(
+            validate_peer_url("https://peer.example:8333/"),
+            "https://peer.example:8333",
+        )
+        for value in (
+            "http://peer.example:8333",
+            "http://user:secret@127.0.0.1:8333",
+            "https://peer.example:8333/api",
+            "https://peer.example:8333?debug=1",
+            "https://peer.example:bad",
+            "ftp://peer.example:8333",
+        ):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                validate_peer_url(value)
+
+    def test_rejects_remote_http_in_configured_peers(self):
+        cfg = dict(self.cfg, peers=["http://peer.example:8333"])
+        with self.assertRaisesRegex(ValueError, "remote peers must use HTTPS"):
+            Chain(cfg, Path(self.temp.name) / "insecure-peer.json")
+
+    def test_rejects_remote_http_in_persisted_peers(self):
+        import json
+
+        path = Path(self.temp.name) / "insecure-stored-peer.json"
+        data = {
+            "chain_id": self.cfg["chain_id"],
+            "chain": [self.chain.genesis_block()],
+            "mempool": [],
+            "peers": ["http://peer.example:8333"],
+        }
+        path.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "remote peers must use HTTPS"):
+            Chain(self.cfg, path)
+
     def test_block_cannot_spend_its_own_coinbase_reward(self):
         miner_key, _, miner = wallet()
         _, _, recipient = wallet()
