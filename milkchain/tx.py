@@ -57,15 +57,20 @@ def next_account_nonce(account, mempool, public_key):
     if not isinstance(mempool, dict) or not isinstance(mempool.get("transactions"), list):
         raise ValueError("node returned an invalid mempool response")
     next_nonce = account["nonce"] + 1
-    pending = []
+    pending = set()
     for item in mempool["transactions"]:
         if not isinstance(item, dict) or item.get("sender") != public_key:
             continue
         nonce = item.get("nonce")
         if not isinstance(nonce, int) or isinstance(nonce, bool) or nonce < 1:
             raise ValueError("node returned an invalid pending transaction nonce")
-        pending.append(nonce)
-    return max(next_nonce, max(pending) + 1 if pending else next_nonce)
+        if nonce >= next_nonce:
+            pending.add(nonce)
+    # Reuse the first gap. A higher pending nonce does not prove every
+    # lower nonce was accepted or is still present in the node's mempool.
+    while next_nonce in pending:
+        next_nonce += 1
+    return next_nonce
 
 
 def get_json(url):
