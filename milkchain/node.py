@@ -31,6 +31,26 @@ MAX_CHAIN_PAGE_BLOCKS=100
 MAX_ACCOUNT_HISTORY_PAGE_SIZE=100
 
 
+def validate_peer_url(value):
+    """Require authenticated HTTPS for remote peers; allow HTTP on loopback."""
+    if not isinstance(value, str):
+        raise ValueError("peer must be a URL string")
+    parsed = urlparse(value)
+    if (parsed.scheme not in ("http", "https") or not parsed.hostname
+            or parsed.username or parsed.password or parsed.path not in ("", "/")
+            or parsed.query or parsed.fragment):
+        raise ValueError(
+            "peer must be a base HTTP(S) URL without credentials, path, query, or fragment"
+        )
+    try:
+        parsed.port
+    except ValueError as exc:
+        raise ValueError("peer URL has an invalid port") from exc
+    if parsed.scheme != "https" and parsed.hostname not in ("127.0.0.1", "localhost", "::1"):
+        raise ValueError("remote peers must use HTTPS")
+    return value.rstrip("/")
+
+
 def get(url, max_bytes=MAX_PEER_RESPONSE_BYTES):
     if not isinstance(max_bytes,int) or isinstance(max_bytes,bool) or max_bytes<1:
         raise ValueError('response size limit must be a positive integer')
@@ -168,6 +188,7 @@ def fetch_peer_chain(peer, status):
 def synchronize_peer(chain, peer):
     """Fetch and validate a peer's chain; adopt it only if it has more work."""
     try:
+        peer = validate_peer_url(peer)
         status=get(peer+'/status')
         expected={'chain_id':chain.id,'genesis_hash':chain.blocks[0]['hash'],'difficulty':chain.diff,'block_reward':chain.reward,'consensus':getattr(chain,'consensus_mode','pow')}
         if (getattr(chain,'validators_hash',None)
@@ -207,15 +228,19 @@ class Chain:
         if self.path.is_symlink():
             raise ValueError("chain data file must not be a symbolic link")
         configured_peers=cfg.get('peers',[])
-        if not isinstance(configured_peers,list) or any(not isinstance(p,str) for p in configured_peers): raise ValueError('peers must be a list of URLs')
-        self.peers=list(dict.fromkeys(p.rstrip('/') for p in configured_peers if p.strip()))
+        if not isinstance(configured_peers,list):
+            raise ValueError('peers must be a list of URLs')
+        self.peers=list(dict.fromkeys(validate_peer_url(p) for p in configured_peers))
         if self.path.exists():
             d=json.loads(self.path.read_text())
             if not isinstance(d,dict) or d.get('chain_id')!=self.id: raise ValueError('data file belongs to a different chain or has an invalid format')
             self.blocks,self.pool=d.get('chain'),d.get('mempool',[])
             stored_peers=d.get('peers',[])
-            if not isinstance(stored_peers,list) or any(not isinstance(p,str) for p in stored_peers): raise ValueError('stored peer list is invalid')
-            self.peers=list(dict.fromkeys([p.rstrip('/') for p in stored_peers if p.strip()]+self.peers))
+            if not isinstance(stored_peers,list):
+                raise ValueError('stored peer list is invalid')
+            self.peers=list(dict.fromkeys(
+                [validate_peer_url(p) for p in stored_peers] + self.peers
+            ))
             if (not isinstance(self.pool,list) or len(self.pool)>MAX_MEMPOOL_TXS
                     or not self.valid_chain(self.blocks)):
                 raise ValueError('stored chain or mempool is invalid or exceeds the mempool limit')
@@ -531,16 +556,10 @@ class API(BaseHTTPRequestHandler):
             elif p=='/connect':
                 raw_peer=d.get('peer')
                 if not isinstance(raw_peer,str): self.sendj(400,{'error':'peer must be an HTTP(S) URL'});return
-                parsed=urlparse(raw_peer)
-                if parsed.scheme not in ('http','https') or not parsed.hostname or parsed.username or parsed.password or parsed.path not in ('','/') or parsed.query or parsed.fragment:
-                    self.sendj(400,{'error':'peer must be a base HTTP(S) URL without credentials, path, query, or fragment'});return
-                try: parsed.port
-                except ValueError: self.sendj(400,{'error':'peer URL has an invalid port'});return
-                if (getattr(self.chain,'consensus_mode','pow')=='bft'
-                        and parsed.scheme!='https'
-                        and parsed.hostname not in ('127.0.0.1','localhost','::1')):
-                    self.sendj(400,{'error':'remote BFT chain peers must use HTTPS'});return
-                peer=raw_peer.rstrip('/')
+                try:
+                    peer=validate_peer_url(raw_peer)
+                except ValueError as exc:
+                    self.sendj(400,{'error':str(exc)});return
                 status=get(peer+'/status')
                 expected={'chain_id':self.chain.id,'genesis_hash':self.chain.blocks[0]['hash'],'difficulty':self.chain.diff,'block_reward':self.chain.reward,'consensus':getattr(self.chain,'consensus_mode','pow')}
                 if getattr(self.chain,'validators_hash',None):
