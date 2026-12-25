@@ -207,7 +207,8 @@ class FinancialLedger:
         if not isinstance(allow_negative, bool):
             raise LedgerError("allow_negative must be a boolean")
         self.currency(currency)
-        account_id = account_id or str(uuid.uuid4())
+        if account_id is None:
+            account_id = str(uuid.uuid4())
         account_id = self._text(account_id, "account ID")
         created_at = datetime.now(timezone.utc).isoformat()
         with self._lock:
