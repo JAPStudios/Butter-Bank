@@ -33,6 +33,25 @@ class AccountNonceSelectionTests(unittest.TestCase):
         ]}
         self.assertEqual(next_account_nonce(account, mempool, "ab" * 32), 9)
 
+    def test_reuses_first_gap_in_pending_outgoing_nonces(self):
+        public = "ab" * 32
+        account = {"address": public, "nonce": 5}
+        mempool = {"transactions": [
+            {"sender": public, "nonce": 7},
+            {"sender": public, "nonce": 8},
+            {"sender": "cd" * 32, "nonce": 6},
+        ]}
+        self.assertEqual(next_account_nonce(account, mempool, public), 6)
+
+    def test_skips_only_contiguous_pending_outgoing_nonces(self):
+        public = "ab" * 32
+        account = {"address": public, "nonce": 5}
+        mempool = {"transactions": [
+            {"sender": public, "nonce": 6},
+            {"sender": public, "nonce": 8},
+        ]}
+        self.assertEqual(next_account_nonce(account, mempool, public), 7)
+
     def test_rejects_invalid_account_or_pending_nonce_data(self):
         public = "ab" * 32
         with self.assertRaises(ValueError):
