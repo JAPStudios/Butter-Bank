@@ -1228,6 +1228,17 @@ class ConsensusHTTPBodyParsingTests(unittest.TestCase):
             {"vote": {}},
         )
 
+    def test_rejects_duplicate_json_keys_at_every_object_level(self):
+        for body in (
+            b'{"vote":{},"vote":{}}',
+            b'{"vote":{"height":1,"height":2}}',
+        ):
+            with self.subTest(body=body), self.assertRaisesRegex(
+                ValueError, "duplicate JSON object key"
+            ):
+                read_json_message(
+                    self._headers(str(len(body))), io.BytesIO(body)
+                )
     def test_rejects_duplicate_content_length_headers(self):
         with self.assertRaisesRegex(ValueError, "exactly one Content-Length"):
             read_json_message(self._headers("2", "2"), io.BytesIO(b"{}"))
