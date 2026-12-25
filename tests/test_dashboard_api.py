@@ -136,6 +136,14 @@ class EmptyLedgerTests(unittest.TestCase):
         try:
             checking = ledger.create_account("other-owner", "USD", "checking")
             rent = ledger.create_account("other-owner", "USD", "rent")
+            opening = ledger.create_account(
+                "other-owner", "USD", "opening", allow_negative=True
+            )
+            ledger.post(
+                "foreign-owner-opening-funds",
+                "Foreign owner's opening funds",
+                [(checking, 180000), (opening, -180000)],
+            )
             ledger.post(
                 bill_id,
                 "Foreign owner's bill payment",
