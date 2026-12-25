@@ -43,6 +43,16 @@ def normalize_peer_fingerprints(values):
     return frozenset(normalized)
 
 
+def _reject_duplicate_json_keys(pairs):
+    """Reject ambiguous object members at every level of a consensus message."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON object key: {key}")
+        result[key] = value
+    return result
+
+
 def read_json_message(headers, stream):
     """Read one unambiguous, size-bounded JSON object from an HTTP request."""
     if headers.get_all("Transfer-Encoding", []):
@@ -59,7 +69,7 @@ def read_json_message(headers, stream):
     raw_body = stream.read(size)
     if len(raw_body) != size:
         raise ValueError("incomplete request body")
-    value = json.loads(raw_body)
+    value = json.loads(raw_body, object_pairs_hook=_reject_duplicate_json_keys)
     if not isinstance(value, dict):
         raise ValueError("message must be a JSON object")
     return value
