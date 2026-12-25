@@ -1,3 +1,4 @@
+import json
 import sqlite3
 import tempfile
 import unittest
@@ -126,6 +127,12 @@ class EmptyLedgerTests(unittest.TestCase):
         self.assertFalse(payload["has_activity"])
         self.assertEqual(payload["accounts"][0]["balance_minor"], 0)
 
+    def test_dashboard_request_rejects_duplicate_json_fields(self):
+        with self.assertRaisesRegex(ValueError, "duplicate JSON object key"):
+            json.loads(
+                '{"from":"checking","from":"credit"}',
+                object_pairs_hook=dashboard_api.DashboardHandler._reject_duplicate_json_keys,
+            )
     def test_empty_ledger_reports_zeroes_and_empty_lists(self):
         payload = dashboard_api.build_dashboard(self.conn, now=NOW)
         self.assertFalse(payload["has_activity"])
