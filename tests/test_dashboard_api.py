@@ -127,6 +127,24 @@ class EmptyLedgerTests(unittest.TestCase):
         self.assertFalse(payload["has_activity"])
         self.assertEqual(payload["accounts"][0]["balance_minor"], 0)
 
+    def test_foreign_owner_bill_key_does_not_mark_dashboard_bill_paid(self):
+        bill_id = next(
+            bill["id"] for bill in dashboard_api.build_bills(NOW)
+            if bill["vendor"] == "Brightline Properties"
+        )
+        ledger = FinancialLedger(self.db_path)
+        try:
+            checking = ledger.create_account("other-owner", "USD", "checking")
+            rent = ledger.create_account("other-owner", "USD", "rent")
+            ledger.post(
+                bill_id,
+                "Foreign owner's bill payment",
+                [(checking, -180000), (rent, 180000)],
+            )
+        finally:
+            ledger.close()
+
+        self.assertNotIn(bill_id, dashboard_api._paid_bill_keys(self.conn))
     def test_dashboard_request_rejects_duplicate_json_fields(self):
         with self.assertRaisesRegex(ValueError, "duplicate JSON object key"):
             json.loads(
