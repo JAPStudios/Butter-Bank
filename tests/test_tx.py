@@ -29,6 +29,7 @@ class AccountNonceSelectionTests(unittest.TestCase):
         mempool = {"transactions": [
             {"sender": "ab" * 32, "nonce": 6},
             {"sender": "cd" * 32, "nonce": 90},
+            {"sender": "ab" * 32, "nonce": 7},
             {"sender": "ab" * 32, "nonce": 8},
         ]}
         self.assertEqual(next_account_nonce(account, mempool, "ab" * 32), 9)
