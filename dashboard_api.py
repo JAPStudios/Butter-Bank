@@ -765,6 +765,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    @staticmethod
+    def _reject_duplicate_json_keys(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate JSON object key")
+            result[key] = value
+        return result
+
     def _json_body(self, limit=8192):
         content_types = self.headers.get_all("Content-Type", [])
         if len(content_types) != 1 or self.headers.get_content_type() != "application/json":
@@ -782,7 +791,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
         raw = self.rfile.read(length)
         if len(raw) != length:
             raise ValueError("incomplete request body")
-        payload = json.loads(raw.decode("utf-8"))
+        payload = json.loads(
+            raw.decode("utf-8"),
+            object_pairs_hook=self._reject_duplicate_json_keys,
+        )
         if not isinstance(payload, dict):
             raise ValueError("request body must be an object")
         return payload
