@@ -531,7 +531,16 @@ def _build_cards(conn, pockets, now):
 
 def _paid_bill_keys(conn):
     rows = conn.execute(
-        "SELECT idempotency_key FROM journal_transactions WHERE idempotency_key LIKE 'bill:%'"
+        """
+        SELECT DISTINCT t.idempotency_key
+        FROM journal_transactions t
+        JOIN journal_entries e USING (transaction_id)
+        JOIN accounts a USING (account_id)
+        WHERE t.idempotency_key LIKE 'bill:%'
+          AND a.owner_ref = ?
+          AND a.account_type = 'checking'
+        """,
+        (OWNER_REF,),
     ).fetchall()
     return {row["idempotency_key"] for row in rows}
 
