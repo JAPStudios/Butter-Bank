@@ -1,7 +1,7 @@
 import { useState } from "react";
-import Icon from "../components/found/Icons";
-import Modal from "../components/found/Modal";
-import { Card, EmptyState, PageHead, Pill } from "../components/found/ui";
+import Icon from "../public/Icons";
+import Modal from "../public/Modal";
+import { Card, EmptyState, PageHead, Pill } from "../public/ui";
 import { formatDateLong, formatDay, formatMoneyExact } from "../lib/dashboard";
 
 export default function Payments({ data, onPayBill }) {

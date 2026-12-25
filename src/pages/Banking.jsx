@@ -1,7 +1,7 @@
 import { Fragment, useState } from "react";
-import Icon from "../components/found/Icons";
-import MoveMoneyDialog from "../components/found/MoveMoneyDialog";
-import { Card, EmptyState } from "../components/found/ui";
+import Icon from "../public/Icons";
+import MoveMoneyDialog from "../public/MoveMoneyDialog";
+import { Card, EmptyState } from "../public/ui";
 import { formatDay, formatMoneyExact, formatRouting } from "../lib/dashboard";
 
 const DIRECTION_SIGN = { in: "+", out: "−", transfer: "" };

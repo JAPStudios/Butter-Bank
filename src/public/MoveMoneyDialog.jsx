@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Modal from "./Modal";
-import { formatMoneyExact } from "../../lib/dashboard";
+import { formatMoneyExact } from "../lib/dashboard";
 
 export default function MoveMoneyDialog({ pockets, onClose, onSubmit }) {
   const [from, setFrom] = useState(pockets[0]?.key ?? "");

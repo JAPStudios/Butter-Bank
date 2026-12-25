@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import Icon from "../components/found/Icons";
-import { EmptyState, PageHead, Pill } from "../components/found/ui";
+import Icon from "../public/Icons";
+import { EmptyState, PageHead, Pill } from "../public/ui";
 import { formatDay, formatMoneyExact } from "../lib/dashboard";
 
 const DIRECTION_SIGN = { in: "+", out: "−", transfer: "" };

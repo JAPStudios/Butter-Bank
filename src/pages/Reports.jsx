@@ -1,6 +1,6 @@
 import { useState } from "react";
-import Icon from "../components/found/Icons";
-import { Card, EmptyState, PageHead } from "../components/found/ui";
+import Icon from "../public/Icons";
+import { Card, EmptyState, PageHead } from "../public/ui";
 import { formatMoneyExact } from "../lib/dashboard";
 
 export default function Reports({ data }) {
