@@ -268,3 +268,11 @@
 [submodule "upstream/vertcoin-core"]
 	path = upstream/vertcoin-core
 	url = https://github.com/vertcoin-project/vertcoin-core.git
+
+[submodule "upstream/coinbase-advanced-py"]
+	path = upstream/coinbase-advanced-py
+	url = https://github.com/coinbase/coinbase-advanced-py.git
+
+[submodule "upstream/deso-js"]
+	path = upstream/deso-js
+	url = https://github.com/deso-protocol/deso-js.git

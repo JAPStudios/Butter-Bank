@@ -1,5 +1,5 @@
-import Icon from "../components/found/Icons";
-import { Card, EmptyState, PageHead, Pill } from "../components/found/ui";
+import Icon from "../public/Icons";
+import { Card, EmptyState, PageHead, Pill } from "../public/ui";
 import { formatDateLong, formatMoneyExact } from "../lib/dashboard";
 
 export default function Contractors({ data }) {

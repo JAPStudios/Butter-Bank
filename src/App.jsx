@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import Icon from "./components/found/Icons";
+import Icon from "./public/Icons";
 import { fetchDashboard, initials, moveMoney, payBill } from "./lib/dashboard";
-import Banking from "./views/Banking";
-import Cards from "./views/Cards";
-import Transactions from "./views/Transactions";
-import Invoices from "./views/Invoices";
-import Payments from "./views/Payments";
-import Contractors from "./views/Contractors";
-import Taxes from "./views/Taxes";
-import Reports from "./views/Reports";
-import Toolkit from "./views/Toolkit";
+import Banking from "./pages/Banking";
+import Cards from "./pages/Cards";
+import Transactions from "./pages/Transactions";
+import Invoices from "./pages/Invoices";
+import Payments from "./pages/Payments";
+import Contractors from "./pages/Contractors";
+import Taxes from "./pages/Taxes";
+import Reports from "./pages/Reports";
+import Toolkit from "./pages/Toolkit";
 import "./styles/app.css";
 
 const NAV = [

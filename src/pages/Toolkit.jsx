@@ -1,6 +1,6 @@
 import { useState } from "react";
-import Icon from "../components/found/Icons";
-import { Card, PageHead } from "../components/found/ui";
+import Icon from "../public/Icons";
+import { Card, PageHead } from "../public/ui";
 import { SUGGESTIONS, answerQuestion } from "../lib/assistant";
 import { formatMoneyExact } from "../lib/dashboard";
 

@@ -1,4 +1,4 @@
-import { Card, PageHead } from "../components/found/ui";
+import { Card, PageHead } from "../public/ui";
 import { formatMoneyExact } from "../lib/dashboard";
 
 export default function Taxes({ data }) {

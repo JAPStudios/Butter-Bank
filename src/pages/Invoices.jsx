@@ -1,4 +1,4 @@
-import { Card, EmptyState, PageHead, Pill } from "../components/found/ui";
+import { Card, EmptyState, PageHead, Pill } from "../public/ui";
 import { formatDateLong, formatMoneyExact } from "../lib/dashboard";
 
 export default function Invoices({ data }) {
