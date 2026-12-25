@@ -1,0 +1,41 @@
+name: Fetch pinned upstream source repositories
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".gitmodules"
+      - ".github/workflows/fetch-pinned-upstreams.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fetch-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Check out Butter Bank and every pinned upstream source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Verify every fetched source matches its pinned commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git submodule status --recursive | tee submodule-status.txt
+          if grep -E '^[+-U]' submodule-status.txt; then
+            echo "A submodule is missing, conflicted, or not at its pinned commit." >&2
+            exit 1
+          fi
+          count="$(wc -l < submodule-status.txt | tr -d ' ')"
+          echo "Verified $count pinned upstream source repositories." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo 'The checked-out source revisions:' >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          cat submodule-status.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
