@@ -10,7 +10,7 @@ import Contractors from "./pages/Contractors";
 import Taxes from "./pages/Taxes";
 import Reports from "./pages/Reports";
 import Toolkit from "./pages/Toolkit";
-import "./styles/app.css";
+import "./public/app.css";
 
 const NAV = [
   { id: "banking", label: "Banking", icon: "banking" },

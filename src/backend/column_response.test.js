@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readBoundedJson } from "../src/backend/column_response.js";
+import { readBoundedJson } from "./column_response.js";
 
 test("reads a valid JSON response within the byte limit", async () => {
   const response = new Response(JSON.stringify({ entities: [] }), {
