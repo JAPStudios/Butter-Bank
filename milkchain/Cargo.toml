@@ -16,3 +16,10 @@ thiserror = "1"
 [dev-dependencies]
 rand = "0.8"
 tempfile = "3"
+
+[lib]
+path = "../src/lib.rs"
+
+[[test]]
+name = "consensus"
+path = "consensus.rs"
