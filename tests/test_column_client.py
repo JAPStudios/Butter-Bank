@@ -20,8 +20,9 @@ class _Response:
         return self
     def __exit__(self, *args):
         return False
-    def read(self):
-        return json.dumps(self.payload).encode("utf-8")
+    def read(self, size=-1):
+        data = json.dumps(self.payload).encode("utf-8")
+        return data if size < 0 else data[:size]
 
 
 class ColumnClientTests(unittest.TestCase):
