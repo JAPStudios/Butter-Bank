@@ -117,3 +117,31 @@ The 75 submodule declarations should be treated as an upstream source catalogue.
 - SBA lender requirements: https://www.sba.gov/sba-lenders/
 - New York DFS commercial-bank charter guidance: https://www.dfs.ny.gov/apps_and_licensing/banks_and_trusts/information_and_procedure
 - New York DFS credit-union guidance: https://www.dfs.ny.gov/apps_and_licensing/banks_and_trusts/credit_unions
+
+## Funding opportunity status verified on 2026-12-31
+
+The following status update is based on current programme pages. It does not represent an award, an application, or a determination that Butter Bank or JAPStudios, LLC is eligible.
+
+### Open Technology Fund — narrow Internet Freedom Fund fit only
+
+OTF accepts Internet Freedom Fund concept notes on a rolling basis and lists awards from $10,000 to $900,000. The fund supports internet-freedom technology development, applied research, and digital-security work. It expressly excludes ordinary internet connectivity and general ICT-for-development work. It is therefore not a funding route for Butter Bank's complete financial-institution development or ordinary connectivity service. A separately defined technology component would need to address censorship, surveillance, privacy, circumvention, or digital-security needs within OTF's remit. See https://www.opentech.fund/funds/internet-freedom-fund/ and https://docs.opentech.fund/otf-application-guidebook/our-funds-and-fellowships/internet-freedom-fund.
+
+### FuzeHub 2027 Manufacturing Grants — conditional New York partnership
+
+Round 1 opens January 11, 2027 and closes February 10, 2027; individual awards may not exceed $70,000. The eligible applicant is a New York State not-for-profit organization partnering with at least one and up to three early-stage New York technology or manufacturing companies. Each industry partner must be physically established in New York, have generated less than $100,000 in revenue in each fiscal year since inception and less than $500,000 cumulatively, have received less than $2 million in investments excluding grants, and have a Dun & Bradstreet profile with a registered eligible NAICS code. JAPStudios, LLC could only be considered as an industry partner if it independently satisfies all requirements and the proposed work fits the manufacturing programme. The grant applicant is the eligible not-for-profit lead; this is not a direct award to JAPStudios, LLC or a general Butter Bank operating grant. See https://fuzehub.com/2027-manufacturing-grants/.
+
+### Interledger Foundation 2027 Digital Financial Services Grant — closed
+
+The 2027 Digital Financial Services Grant offered up to three awards of $350,000 for 18-month implementation periods. Phase 1 closed December 11, 2026 at 11:59 p.m. Eastern. The opportunity required a regulated or regulation-ready financial-service provider with technical, regulatory, operational, and compliance readiness, an Interledger/Rhyza implementation, and a real-world payment use case. No next application window is currently announced. This round is not presently available. See https://www.interledger.org/blog/2027-digital-financial-services-grant-now-open/.
+
+### NCUA CDRLF 2026 grants — only after eligible credit-union status
+
+The application window opened December 22, 2026 and closes February 26, 2027 at 11:59 p.m. Eastern. Applicants must already be qualifying low-income-designated credit unions with an active SAM.gov registration and UEI. The round supports technology/cybersecurity, training, and underserved outreach. A proposed or unchartered Butter Bank is not eligible merely because it intends to serve low-income individuals. If Butter Bank later obtains an eligible credit-union charter and low-income designation, the programme may become relevant. The application asks whether an unsuccessful grant request should be converted to consideration for a low-interest loan; an applicant that excludes borrowing should select no. Grant awards are reimbursement-based and restricted to approved activities; recurring operating costs, rent, utilities, insurance, and loan-loss allowances are not allowable. See https://ncua.gov/support-services/credit-union-resources-expansion/grants-loans/grants/2026-community-development-revolving-loan-fund-grant-round-application-guidelines.
+
+### Status of applications and awards
+
+As of this audit update, no Butter Bank funding application or award has been verified in the available project records. Do not describe any listed opportunity as funding secured or an application submitted unless documentary confirmation is added.
+
+## CI repair included in this pull request
+
+The root package.json exists without a root package-lock.json, while the dashboard workflow configured npm caching against package-lock.json and invoked npm ci. The workflow failed at actions/setup-node@v4 before npm build, JavaScript tests, or Python tests could run. This pull request removes the nonexistent lockfile cache dependency and uses npm install --no-audit --no-fund so the workflow can proceed with the repository's current lockfile-free package configuration. This change is intended to unblock CI; successful test results must be confirmed from the resulting workflow run before merge.
