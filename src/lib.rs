@@ -1,7 +1,9 @@
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::{collections::{BTreeMap, BTreeSet}, fs, io::Write, path::{Path, PathBuf}};
+use std::{collections::{BTreeMap, BTreeSet}, fs, io::Write, path::{Path, PathBuf}, sync::atomic::{AtomicU64, Ordering}};
+
+static TEMP_FILE_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -385,13 +387,54 @@ impl BftChain {
             genesis_allocations: self.genesis_allocations.clone(), blocks: self.blocks.clone(),
         };
         let bytes = canonical(&stored)?;
-        let temp = path.with_extension(format!("tmp-{}", std::process::id()));
-        {
-            let mut file = fs::File::create(&temp)?;
+        // Create the temporary file exclusively. File::create follows an
+        // existing symlink, so a predictable temp name could overwrite an
+        // unrelated file before the final atomic rename.
+        let (temp, mut file) = {
+            let mut created = None;
+            for _ in 0..128 {
+                let sequence = TEMP_FILE_SEQUENCE.fetch_add(1, Ordering::Relaxed);
+                let candidate = path.with_extension(format!(
+                    "tmp-{}-{}",
+                    std::process::id(),
+                    sequence,
+                ));
+                let mut options = fs::OpenOptions::new();
+                options.write(true).create_new(true);
+                #[cfg(unix)]
+                {
+                    use std::os::unix::fs::OpenOptionsExt;
+                    options.mode(0o600);
+                }
+                match options.open(&candidate) {
+                    Ok(file) => {
+                        created = Some((candidate, file));
+                        break;
+                    }
+                    Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                    Err(error) => return Err(error.into()),
+                }
+            }
+            created.ok_or_else(|| ChainError::Io(std::io::Error::new(
+                std::io::ErrorKind::AlreadyExists,
+                "could not allocate a unique ledger temporary file",
+            )))?
+        };
+
+        let write_result = (|| -> Result<(), ChainError> {
             file.write_all(&bytes)?;
             file.sync_all()?;
+            Ok(())
+        })();
+        drop(file);
+        if let Err(error) = write_result {
+            let _ = fs::remove_file(&temp);
+            return Err(error);
         }
-        fs::rename(&temp, path)?;
+        if let Err(error) = fs::rename(&temp, path) {
+            let _ = fs::remove_file(&temp);
+            return Err(error.into());
+        }
         if let Some(parent) = path.parent() {
             if let Ok(dir) = fs::File::open(parent) { let _ = dir.sync_all(); }
         }
