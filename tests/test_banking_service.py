@@ -96,6 +96,7 @@ class BankingServiceTests(unittest.TestCase):
             BankingService(self.ledger, None)
 
     def test_service_startup_rejects_a_tampered_ledger(self):
+        self.ledger._db.execute("DROP TRIGGER journal_entries_no_update")
         self.ledger._db.execute(
             "UPDATE journal_entries SET amount_minor=amount_minor+1 "
             "WHERE transaction_id=(SELECT transaction_id FROM journal_transactions "
