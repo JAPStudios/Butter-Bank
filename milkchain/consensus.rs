@@ -180,3 +180,27 @@ fn genesis_hash_commits_to_validator_set_and_allocations() {
     assert_ne!(chain_a.tip(), chain_b.tip());
     assert_ne!(chain_a.tip(), chain_c.tip());
 }
+
+
+#[cfg(unix)]
+#[test]
+fn persisted_ledger_file_is_private_and_leaves_no_temporary_files() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let keys: Vec<_> = (0..4).map(|_| key()).collect();
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("ledger.json");
+    let _chain = BftChain::new(
+        "milkchain-test",
+        validators(&keys),
+        BTreeMap::new(),
+        Some(path.clone()),
+    ).unwrap();
+
+    let mode = std::fs::metadata(&path).unwrap().permissions().mode() & 0o777;
+    assert_eq!(mode, 0o600);
+    let files: Vec<_> = std::fs::read_dir(directory.path()).unwrap()
+        .map(|entry| entry.unwrap().file_name())
+        .collect();
+    assert_eq!(files, vec![std::ffi::OsString::from("ledger.json")]);
+}
