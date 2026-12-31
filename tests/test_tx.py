@@ -24,14 +24,14 @@ class WalletNodeUrlTests(unittest.TestCase):
 
 
 class AccountNonceSelectionTests(unittest.TestCase):
-    def test_uses_confirmed_nonce_and_highest_pending_outgoing_nonce(self):
+    def test_uses_first_available_nonce_after_confirmed_and_pending_outgoing(self):
         account = {"address": "ab" * 32, "nonce": 5}
         mempool = {"transactions": [
             {"sender": "ab" * 32, "nonce": 6},
             {"sender": "cd" * 32, "nonce": 90},
             {"sender": "ab" * 32, "nonce": 8},
         ]}
-        self.assertEqual(next_account_nonce(account, mempool, "ab" * 32), 9)
+        self.assertEqual(next_account_nonce(account, mempool, "ab" * 32), 7)
 
     def test_rejects_invalid_account_or_pending_nonce_data(self):
         public = "ab" * 32
